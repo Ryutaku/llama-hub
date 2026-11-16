@@ -1,7 +1,7 @@
 ﻿<script setup>
 import { ref, onMounted } from 'vue'
 import { api } from '../api'
-import { toast, fmtTok, fmtDuration } from '../ui'
+import { toast, fmtTok } from '../ui'
 import DatePicker from './DatePicker.vue'
 import AppButton from './AppButton.vue'
 import Pagination from './Pagination.vue'
@@ -84,7 +84,11 @@ function fmtTime(t) {
   return String(t).replace('T', ' ').slice(0, 16)
 }
 function fmtRate(v) {
-  return v == null ? '—' : `${v} tok/s`
+  return v == null ? '—' : `${Math.round(v)} tok/s`
+}
+function fmtDurationSec(v) {
+  if (v == null) return '—'
+  return (Number(v) / 1000).toFixed(1).replace(/\.0$/, '') + 's'
 }
 function fmtHit(v) {
   return v == null ? '—' : `${(v * 100).toFixed(2)}%`
@@ -171,7 +175,7 @@ function toggle(row) {
               <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(l.cachedTokens) }}</td>
               <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtHit(l.cacheHitRate) }}</td>
               <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtRate(l.tokensPerSec) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtDuration(l.durationMs) }}</td>
+              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtDurationSec(l.durationMs) }}</td>
               <td class="px-3 py-1.5 text-right font-mono text-xs font-semibold" :class="statusColor(l.statusCode)">
                 {{ l.statusCode ?? '—' }}
               </td>
