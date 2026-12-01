@@ -2,8 +2,9 @@
 import { ref } from 'vue'
 import DailyUsageView from './DailyUsageView.vue'
 import MemberUsageView from './MemberUsageView.vue'
+import PageHeader from './PageHeader.vue'
 
-const subTabs = [
+const SUB_TABS = [
   { key: 'member', label: '成员用量', icon: 'fa-solid fa-users' },
   { key: 'daily', label: '每日用量', icon: 'fa-solid fa-chart-line' }
 ]
@@ -13,28 +14,30 @@ const sub = ref('member')
 
 <template>
   <div>
-    <div class="flex items-center gap-1 border-b border-gh-border mb-4">
-      <button
-        v-for="t in subTabs"
-        :key="t.key"
-        class="px-3.5 py-2 text-sm rounded-t-md transition-all duration-150 active:scale-95"
-        :class="sub === t.key
-          ? 'subtab-active'
-          : 'text-gh-muted hover:text-gh-text hover:bg-gh-cyan/5'"
-        @click="sub = t.key"
-      ><i :class="t.icon" class="mr-1.5"></i>{{ t.label }}</button>
-    </div>
+    <PageHeader
+      title="用量统计"
+      description="按成员（API Key）或按日聚合分析 Token 消耗与调用表现"
+    >
+      <template #actions>
+        <div class="ui-seg" role="group" aria-label="统计维度">
+          <button
+            v-for="t in SUB_TABS"
+            :key="t.key"
+            type="button"
+            class="ui-seg-item"
+            :class="{ 'ui-seg-active': sub === t.key }"
+            @click="sub = t.key"
+          >
+            <i :class="t.icon" aria-hidden="true"></i>
+            {{ t.label }}
+          </button>
+        </div>
+      </template>
+    </PageHeader>
 
-    <MemberUsageView v-if="sub === 'member'" />
-    <DailyUsageView v-else />
+    <div class="mt-4">
+      <MemberUsageView v-if="sub === 'member'" />
+      <DailyUsageView v-else />
+    </div>
   </div>
 </template>
-
-<style scoped>
-.subtab-active {
-  color: #7deffc;
-  font-weight: 600;
-  background: rgba(34, 211, 238, 0.08);
-  box-shadow: inset 0 -2px 0 #22d3ee;
-}
-</style>

@@ -1,16 +1,40 @@
 ﻿<script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { api } from '../api'
 import { toast, fmtTok } from '../ui'
 import DatePicker from './DatePicker.vue'
 import AppButton from './AppButton.vue'
 import Pagination from './Pagination.vue'
+import PageHeader from './PageHeader.vue'
+import StatusBadge from './StatusBadge.vue'
 
-function today() {
-  const d = new Date()
+const QUICK_RANGE_DAYS_WEEK = 7
+const QUICK_RANGE_DAYS_MONTH = 30
+const STATUS_OK_MAX = 300
+const STATUS_WARN_MAX = 500
+const MS_PER_SECOND = 1000
+const RATE_PERCENT = 100
+
+const QUICK_RANGES = [
+  { key: 'today', label: '今天' },
+  { key: 'week', label: `近 ${QUICK_RANGE_DAYS_WEEK} 天` },
+  { key: 'month', label: `近 ${QUICK_RANGE_DAYS_MONTH} 天` }
+]
+
+function fmtDate(d) {
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${d.getFullYear()}-${m}-${day}`
+}
+
+function today() {
+  return fmtDate(new Date())
+}
+
+function isoDaysAgo(n) {
+  const d = new Date()
+  d.setDate(d.getDate() - n)
+  return fmtDate(d)
 }
 
 const keys = ref([])
@@ -26,6 +50,15 @@ const exporting = ref(false)
 const filterKey = ref('')
 const startAt = ref(today())
 const endAt = ref(today())
+
+const activeQuickRange = computed(() => {
+  const t = today()
+  if (endAt.value !== t) return ''
+  if (startAt.value === t) return 'today'
+  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)) return 'week'
+  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)) return 'month'
+  return ''
+})
 
 async function load() {
   loading.value = true
@@ -61,7 +94,16 @@ onMounted(() => {
 
 function search() {
   page.value = 1
+  expanded.value = null
   load()
+}
+
+function applyQuickRange(key) {
+  endAt.value = today()
+  if (key === 'today') startAt.value = today()
+  else if (key === 'week') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)
+  else startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)
+  search()
 }
 
 async function doExport() {
@@ -88,17 +130,17 @@ function fmtRate(v) {
 }
 function fmtDurationSec(v) {
   if (v == null) return '—'
-  return (Number(v) / 1000).toFixed(1).replace(/\.0$/, '') + 's'
+  return (Number(v) / MS_PER_SECOND).toFixed(1).replace(/\.0$/, '') + 's'
 }
 function fmtHit(v) {
-  return v == null ? '—' : `${(v * 100).toFixed(2)}%`
+  return v == null ? '—' : `${(v * RATE_PERCENT).toFixed(2)}%`
 }
 
-function statusColor(code) {
-  if (code == null) return 'text-gh-muted'
-  if (code < 300) return 'text-gh-green'
-  if (code < 500) return 'text-gh-orange'
-  return 'text-gh-red'
+function statusTone(code) {
+  if (code == null) return 'neutral'
+  if (code < STATUS_OK_MAX) return 'success'
+  if (code < STATUS_WARN_MAX) return 'warning'
+  return 'danger'
 }
 
 function toggle(row) {
@@ -108,92 +150,131 @@ function toggle(row) {
 
 <template>
   <div>
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="text-base font-semibold"><i class="fa-solid fa-table-list mr-1.5 text-gh-cyan"></i>调用日志</h2>
-      <AppButton
-        variant="secondary"
-        :loading="exporting" :disabled="exporting" @click="doExport"
-      ><i v-if="!exporting" class="fa-solid fa-download mr-1"></i>{{ exporting ? '导出中…' : '导出 CSV' }}</AppButton>
+    <PageHeader
+      title="调用日志"
+      description="查询代理请求明细、Token 消耗、耗时与请求响应正文"
+    >
+      <template #actions>
+        <AppButton
+          variant="secondary"
+          :loading="exporting"
+          :disabled="exporting"
+          @click="doExport"
+        >
+          <i v-if="!exporting" class="fa-solid fa-download" aria-hidden="true"></i>
+          {{ exporting ? '导出中…' : '导出 CSV' }}
+        </AppButton>
+      </template>
+    </PageHeader>
+
+    <div class="ui-card mb-4 mt-4 p-3">
+      <div class="ui-toolbar">
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">Key</span>
+          <div class="w-48">
+            <select v-model="filterKey" class="ui-select" aria-label="按 API Key 过滤">
+              <option value="">全部</option>
+              <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">开始</span>
+          <DatePicker v-model="startAt" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">结束</span>
+          <DatePicker v-model="endAt" />
+        </div>
+        <div class="ui-seg" role="group" aria-label="快捷日期范围">
+          <button
+            v-for="r in QUICK_RANGES"
+            :key="r.key"
+            type="button"
+            class="ui-seg-item"
+            :class="{ 'ui-seg-active': activeQuickRange === r.key }"
+            @click="applyQuickRange(r.key)"
+          >{{ r.label }}</button>
+        </div>
+        <AppButton :loading="loading" @click="search">
+          <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
+          查询
+        </AppButton>
+      </div>
     </div>
 
-    <!-- filters -->
-    <div class="flex flex-wrap items-end gap-2.5 mb-3">
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">Key</label>
-        <select v-model="filterKey" class="input min-w-36">
-          <option value="">全部</option>
-          <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">开始日期</label>
-        <DatePicker v-model="startAt" />
-      </div>
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">结束日期</label>
-        <DatePicker v-model="endAt" />
-      </div>
-      <AppButton
-        variant="primary-green"
-        :loading="loading" @click="search"
-      ><i v-if="!loading" class="fa-solid fa-search mr-1"></i>查询</AppButton>
-    </div>
+    <p
+      v-if="error"
+      class="mb-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
+    >{{ error }}</p>
 
-    <p v-if="error" class="text-gh-red text-sm mb-3">{{ error }}</p>
-
-    <div class="panel-tech overflow-x-auto">
-      <table class="w-full min-w-[1120px] text-sm">
+    <div class="ui-table-wrap" tabindex="0" role="region" aria-label="调用日志表格">
+      <table class="ui-table min-w-[1180px]">
         <thead>
-          <tr class="border-b border-gh-border bg-gh-tag/60 text-left text-xs text-gh-muted">
-            <th class="px-3 py-2">时间</th>
-            <th class="px-3 py-2">Key</th>
-            <th class="px-3 py-2">端点</th>
-            <th class="px-3 py-2">模型名称</th>
-            <th class="px-3 py-2 text-right">总 tok</th>
-            <th class="px-3 py-2 text-right">入 tok</th>
-            <th class="px-3 py-2 text-right">出 tok</th>
-            <th class="px-3 py-2 text-right">缓存 tok</th>
-            <th class="px-3 py-2 text-right">命中率</th>
-            <th class="px-3 py-2 text-right">速度</th>
-            <th class="px-3 py-2 text-right">耗时</th>
-            <th class="px-3 py-2 text-right">状态</th>
+          <tr>
+            <th>时间</th>
+            <th>Key</th>
+            <th>端点</th>
+            <th>模型名称</th>
+            <th class="text-right">总 tok</th>
+            <th class="text-right">入 tok</th>
+            <th class="text-right">出 tok</th>
+            <th class="text-right">缓存 tok</th>
+            <th class="text-right">命中率</th>
+            <th class="text-right">速度</th>
+            <th class="text-right">耗时</th>
+            <th class="text-right">状态</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="!loading && logs.length === 0">
-            <td colspan="12" class="px-4 py-10 text-center text-gh-muted">暂无日志</td>
+            <td colspan="12" class="px-4 py-10 text-center text-ink-muted">暂无日志</td>
           </tr>
           <template v-for="l in logs" :key="l.id">
-            <tr class="border-b border-gh-border/40 hover:bg-gh-cyan/5 active:bg-gh-cyan/10 cursor-pointer transition-colors" @click="toggle(l)">
-              <td class="px-3 py-1.5 text-xs text-gh-muted font-mono whitespace-nowrap">{{ fmtTime(l.startedAt) }}</td>
-              <td class="px-3 py-1.5 text-xs">{{ l.keyName }}</td>
-              <td class="px-3 py-1.5 text-xs font-mono text-gh-muted">{{ l.endpoint }}</td>
-              <td class="px-3 py-1.5 text-xs font-mono whitespace-nowrap">{{ l.model || '—' }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(l.totalTokens) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(l.promptTokens) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(l.completionTokens) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(l.cachedTokens) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtHit(l.cacheHitRate) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtRate(l.tokensPerSec) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtDurationSec(l.durationMs) }}</td>
-              <td class="px-3 py-1.5 text-right font-mono text-xs font-semibold" :class="statusColor(l.statusCode)">
-                {{ l.statusCode ?? '—' }}
+            <tr class="cursor-pointer" @click="toggle(l)">
+              <td class="whitespace-nowrap text-[12px] tnum text-ink-muted">{{ fmtTime(l.startedAt) }}</td>
+              <td class="text-[12px]">{{ l.keyName }}</td>
+              <td class="font-mono text-[12px] text-ink-muted">{{ l.endpoint }}</td>
+              <td class="whitespace-nowrap font-mono text-[12px]">{{ l.model || '—' }}</td>
+              <td class="text-right text-[12px] tnum">{{ fmtTok(l.totalTokens) }}</td>
+              <td class="text-right text-[12px] tnum">{{ fmtTok(l.promptTokens) }}</td>
+              <td class="text-right text-[12px] tnum">{{ fmtTok(l.completionTokens) }}</td>
+              <td class="text-right text-[12px] tnum">{{ fmtTok(l.cachedTokens) }}</td>
+              <td class="text-right text-[12px] tnum">{{ fmtHit(l.cacheHitRate) }}</td>
+              <td class="text-right text-[12px] tnum">{{ fmtRate(l.tokensPerSec) }}</td>
+              <td class="text-right text-[12px] tnum">{{ fmtDurationSec(l.durationMs) }}</td>
+              <td class="text-right">
+                <StatusBadge :tone="statusTone(l.statusCode)">{{ l.statusCode ?? '—' }}</StatusBadge>
               </td>
             </tr>
-            <tr v-if="expanded === l.id" class="border-b border-gh-border bg-gh-cyan/[0.04]">
-              <td colspan="12" class="px-3 py-3">
-                <div class="text-xs text-gh-muted mb-1">模型：<span class="text-gh-text font-mono">{{ l.model || '—' }}</span></div>
-                <div v-if="l.errorMsg" class="text-xs mb-2">错误信息：<span class="text-gh-red font-mono break-all">{{ l.errorMsg }}</span></div>
-                <div v-if="l.requestBody" class="mb-2">
-                  <div class="text-xs text-gh-muted mb-1">请求体</div>
-                  <pre class="text-xs bg-[#0a111d] border border-gh-border rounded-md p-2.5 overflow-x-auto max-h-56 font-mono">{{ l.requestBody }}</pre>
-                </div>
-                <div v-if="l.responseBody">
-                  <div class="text-xs text-gh-muted mb-1">响应体</div>
-                  <pre class="text-xs bg-[#0a111d] border border-gh-border rounded-md p-2.5 overflow-x-auto max-h-56 font-mono">{{ l.responseBody }}</pre>
-                </div>
-                <div v-if="!l.requestBody && !l.responseBody && !l.errorMsg" class="text-xs text-gh-muted">
-                  未记录请求体/响应体（可在 application.yml 开启 gateway.log.body-enabled）
+            <tr v-if="expanded === l.id">
+              <td colspan="12" class="bg-subtle">
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-[12px]">
+                    <span class="text-ink-muted">模型：<span class="font-mono text-ink">{{ l.model || '—' }}</span></span>
+                    <span class="text-ink-muted">端点：<span class="font-mono text-ink">{{ l.endpoint }}</span></span>
+                    <span class="text-ink-muted">耗时：<span class="tnum text-ink">{{ fmtDurationSec(l.durationMs) }}</span></span>
+                  </div>
+
+                  <div
+                    v-if="l.errorMsg"
+                    class="flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[12px] text-danger"
+                  >
+                    <i class="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true"></i>
+                    <span class="break-all font-mono">{{ l.errorMsg }}</span>
+                  </div>
+
+                  <div v-if="l.requestBody">
+                    <div class="mb-1 text-[11px] font-medium text-ink-muted">请求体</div>
+                    <pre class="ui-code-block max-h-56">{{ l.requestBody }}</pre>
+                  </div>
+                  <div v-if="l.responseBody">
+                    <div class="mb-1 text-[11px] font-medium text-ink-muted">响应体</div>
+                    <pre class="ui-code-block max-h-56">{{ l.responseBody }}</pre>
+                  </div>
+                  <div v-if="!l.requestBody && !l.responseBody && !l.errorMsg" class="text-[12px] text-ink-muted">
+                    未记录请求体/响应体（可在 application.yml 开启 gateway.log.body-enabled）
+                  </div>
                 </div>
               </td>
             </tr>
@@ -207,19 +288,7 @@ function toggle(row) {
 </template>
 
 <style scoped>
-.input {
-  height: 30px;
-  padding: 0 8px;
-  font-size: 12px;
-  background: #0a111d;
-  border: 1px solid var(--color-gh-border);
-  border-radius: 6px;
-  color: var(--color-gh-text);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.input:focus {
-  border-color: #22d3ee;
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+:deep(th.text-right) {
+  text-align: right;
 }
 </style>

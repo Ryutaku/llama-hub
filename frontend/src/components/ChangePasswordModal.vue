@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { api } from '../api'
 import { toast } from '../ui'
 import AppButton from './AppButton.vue'
+import AppModal from './AppModal.vue'
 
 const emit = defineEmits(['close', 'changed'])
 
@@ -12,14 +13,17 @@ const confirmPwd = ref('')
 const error = ref('')
 const busy = ref(false)
 
+const FORM_ID = 'change-password-form'
+const MIN_PASSWORD_LENGTH = 8
+
 async function submit() {
   error.value = ''
   if (!oldPwd.value || !newPwd.value) {
     error.value = '请填写完整'
     return
   }
-  if (newPwd.value.length < 8) {
-    error.value = '新密码长度至少 8 位'
+  if (newPwd.value.length < MIN_PASSWORD_LENGTH) {
+    error.value = `新密码长度至少 ${MIN_PASSWORD_LENGTH} 位`
     return
   }
   if (newPwd.value !== confirmPwd.value) {
@@ -39,41 +43,74 @@ async function submit() {
 </script>
 
 <template>
-  <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4" @click.self="emit('close')">
-    <div class="modal-pop panel-tech w-full max-w-sm p-4">
-      <h3 class="font-semibold text-base mb-3">修改密码</h3>
-      <label class="block text-xs text-gh-muted mb-1">旧密码</label>
-      <input v-model="oldPwd" type="password" autocomplete="current-password" class="input mb-3" />
-      <label class="block text-xs text-gh-muted mb-1">新密码（至少 8 位）</label>
-      <input v-model="newPwd" type="password" autocomplete="new-password" class="input mb-3" />
-      <label class="block text-xs text-gh-muted mb-1">确认新密码</label>
-      <input v-model="confirmPwd" type="password" autocomplete="new-password" class="input mb-3" />
-      <p v-if="error" class="text-sm text-gh-red mb-3">{{ error }}</p>
-      <div class="flex justify-end gap-1.5">
-        <AppButton variant="secondary" @click="emit('close')">取消</AppButton>
-        <AppButton
-          variant="primary-blue"
-          :loading="busy" :disabled="busy" @click="submit">确认修改</AppButton>
+  <AppModal :open="true" title="修改密码" size="sm" @close="emit('close')">
+    <form :id="FORM_ID" @submit.prevent="submit">
+      <div class="space-y-3">
+        <label class="block">
+          <span class="field-label">旧密码</span>
+          <input
+            v-model="oldPwd"
+            type="password"
+            autocomplete="current-password"
+            class="ui-input"
+          />
+        </label>
+        <label class="block">
+          <span class="field-label">新密码（至少 {{ MIN_PASSWORD_LENGTH }} 位）</span>
+          <input
+            v-model="newPwd"
+            type="password"
+            autocomplete="new-password"
+            class="ui-input"
+          />
+        </label>
+        <label class="block">
+          <span class="field-label">确认新密码</span>
+          <input
+            v-model="confirmPwd"
+            type="password"
+            autocomplete="new-password"
+            class="ui-input"
+          />
+        </label>
       </div>
-    </div>
-  </div>
+
+      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+
+      <!-- 保证在任意输入框按回车都能提交表单 -->
+      <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">提交</button>
+    </form>
+
+    <template #footer>
+      <AppButton variant="secondary" @click="emit('close')">取消</AppButton>
+      <AppButton
+        type="submit"
+        :form="FORM_ID"
+        variant="primary"
+        :loading="busy"
+        :disabled="busy"
+      >确认修改</AppButton>
+    </template>
+  </AppModal>
 </template>
 
 <style scoped>
-.input {
-  width: 100%;
-  padding: 6px 10px;
+.field-label {
+  display: block;
+  margin-bottom: 6px;
   font-size: 12px;
-  line-height: 20px;
-  background: #0a111d;
-  border: 1px solid var(--color-gh-border);
-  border-radius: 6px;
-  color: var(--color-gh-text);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
-.input:focus {
-  border-color: #22d3ee;
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+
+.form-error {
+  margin-top: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--danger-border);
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
 }
 </style>

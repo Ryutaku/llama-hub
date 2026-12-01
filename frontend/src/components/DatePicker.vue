@@ -1,19 +1,21 @@
 <template>
-  <div class="relative inline-block">
+  <div ref="root" class="relative inline-block">
     <input
       :value="modelValue"
       readonly
-      class="dp-input cursor-pointer"
+      class="ui-input dp-input"
       :placeholder="placeholder"
       @click="show"
       @focus="show"
-      @keydown.esc="open = false"
+      @keydown.esc.stop="doClose"
     />
+    <i class="fa-regular fa-calendar dp-icon" aria-hidden="true"></i>
+
     <div v-if="open" class="dp-popover">
       <div class="dp-header">
-        <button type="button" class="dp-nav" @click="shiftMonth(-1)">‹</button>
-        <div class="dp-title">{{ viewYear }} 年 {{ viewMonth + 1 }} 月</div>
-        <button type="button" class="dp-nav" @click="shiftMonth(1)">›</button>
+        <button type="button" class="dp-nav" aria-label="上个月" @click="shiftMonth(-1)">‹</button>
+        <div class="dp-title tnum">{{ viewYear }} 年 {{ viewMonth + 1 }} 月</div>
+        <button type="button" class="dp-nav" aria-label="下个月" @click="shiftMonth(1)">›</button>
       </div>
       <div class="dp-weekdays">
         <span v-for="w in weekdayNames" :key="w">{{ w }}</span>
@@ -27,6 +29,10 @@
           :class="cellClass(cell)"
           @click="pick(cell)"
         >{{ cell.day }}</button>
+      </div>
+      <div class="dp-footer">
+        <span class="dp-hint">选择日期</span>
+        <button type="button" class="dp-today" @click="pickToday">今天</button>
       </div>
     </div>
   </div>
@@ -66,10 +72,11 @@ export default {
   },
   emits: ['update:modelValue'],
   setup(props, { emit }) {
+    const now = new Date()
     const root = ref(null)
     const open = ref(false)
-    const viewYear = ref(2026)
-    const viewMonth = ref(0)
+    const viewYear = ref(now.getFullYear())
+    const viewMonth = ref(now.getMonth())
 
     function closeIfActive() {
       if (activePicker === doClose) {
@@ -119,6 +126,11 @@ export default {
       doClose()
     }
 
+    function pickToday() {
+      emit('update:modelValue', fmt(new Date()))
+      doClose()
+    }
+
     function shiftMonth(n) {
       const d = new Date(viewYear.value, viewMonth.value + n, 1)
       viewYear.value = d.getFullYear()
@@ -141,22 +153,45 @@ export default {
         doClose()
       }
     }
+
+    function onDocKeydown(e) {
+      if (e.key === 'Escape' && open.value) {
+        e.stopPropagation()
+        doClose()
+      }
+    }
+
     function onHide() {
       doClose()
     }
 
     onMounted(() => {
       document.addEventListener('mousedown', onDocMousedown)
+      document.addEventListener('keydown', onDocKeydown)
       window.addEventListener('resize', onHide)
       window.addEventListener('scroll', onHide, true)
     })
     onUnmounted(() => {
       document.removeEventListener('mousedown', onDocMousedown)
+      document.removeEventListener('keydown', onDocKeydown)
       window.removeEventListener('resize', onHide)
       window.removeEventListener('scroll', onHide, true)
     })
 
-    return { root, open, viewYear, viewMonth, cells, weekdayNames, cellClass, pick, shiftMonth, show }
+    return {
+      root,
+      open,
+      viewYear,
+      viewMonth,
+      cells,
+      weekdayNames,
+      cellClass,
+      pick,
+      pickToday,
+      shiftMonth,
+      show,
+      doClose
+    }
   }
 }
 </script>
@@ -164,80 +199,79 @@ export default {
 <style scoped>
 .dp-input {
   width: 150px;
-  height: 30px;
-  padding: 0 8px;
+  padding-right: 28px;
   font-size: 12px;
-  background: #0a111d;
-  border: 1px solid var(--color-gh-border);
-  border-radius: 6px;
-  color: var(--color-gh-text);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
 }
-.dp-input:focus {
-  border-color: #22d3ee;
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+
+.dp-icon {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
 }
 
 .dp-popover {
   position: absolute;
   z-index: 2000;
   left: 0;
-  top: 100%;
-  margin-top: 4px;
-  width: 268px;
+  top: calc(100% + 6px);
+  width: 272px;
   padding: 10px;
-  border: 1px solid rgba(34, 211, 238, 0.25);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 10px;
-  background-color: #0e1624;
-  box-shadow:
-    0 16px 40px -12px rgba(0, 0, 0, 0.7),
-    0 0 24px -10px rgba(34, 211, 238, 0.3);
+  box-shadow: 0 16px 40px -20px rgb(9 14 23 / 0.4), 0 2px 6px rgb(9 14 23 / 0.06);
 }
 
 .dp-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
 .dp-title {
+  font-size: 13px;
   font-weight: 600;
-  font-size: 14px;
-  color: var(--color-gh-text);
+  color: var(--text-primary);
 }
 
 .dp-nav {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--color-gh-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border-default);
   border-radius: 6px;
-  background-color: #0a111d;
-  color: var(--color-gh-text);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
+
 .dp-nav:hover {
-  border-color: rgba(34, 211, 238, 0.45);
-  background-color: #101c2e;
-}
-.dp-nav:active {
-  transform: scale(0.9);
-  background-color: #16233a;
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .dp-weekdays,
 .dp-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 2px;
 }
 
 .dp-weekdays {
-  margin-bottom: 4px;
-  color: var(--color-gh-muted);
-  font-size: 12px;
+  margin-bottom: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
   text-align: center;
 }
 
@@ -245,32 +279,63 @@ export default {
   height: 30px;
   border: 1px solid transparent;
   border-radius: 6px;
-  background-color: transparent;
-  color: var(--color-gh-text);
-  font-size: 13px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
+
 .dp-day:hover {
-  border-color: rgba(34, 211, 238, 0.3);
-  background-color: #101c2e;
+  background: var(--bg-hover);
 }
-.dp-day:active {
-  transform: scale(0.88);
-  background-color: #16233a;
-}
+
 .dp-day.muted {
-  color: #4d5f78;
+  color: var(--text-muted);
+  opacity: 0.6;
 }
+
 .dp-day.today {
-  border-color: rgba(34, 211, 238, 0.55);
-  color: #7deffc;
-}
-.dp-day.selected {
-  color: #04121a;
-  border-color: transparent;
-  background: var(--color-gh-green);
+  border-color: var(--accent);
+  color: var(--accent);
   font-weight: 600;
-  box-shadow: 0 0 12px -2px rgba(34, 211, 238, 0.65);
+}
+
+.dp-day.selected {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.dp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dp-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dp-today {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dp-today:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 </style>

@@ -5,19 +5,46 @@ import { fmtTok } from '../ui'
 import DatePicker from './DatePicker.vue'
 import AppButton from './AppButton.vue'
 
-function isoDaysAgo(n) {
-  const d = new Date()
-  d.setDate(d.getDate() - n)
+const QUICK_RANGE_DAYS_WEEK = 7
+const QUICK_RANGE_DAYS_MONTH = 30
+const MIN_BAR_PERCENT = 1.5
+
+const QUICK_RANGES = [
+  { key: 'week', label: `近 ${QUICK_RANGE_DAYS_WEEK} 天` },
+  { key: 'month', label: `近 ${QUICK_RANGE_DAYS_MONTH} 天` },
+  { key: 'thisMonth', label: '本月' }
+]
+
+function fmtDate(d) {
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${d.getFullYear()}-${m}-${day}`
 }
 
+function isoDaysAgo(n) {
+  const d = new Date()
+  d.setDate(d.getDate() - n)
+  return fmtDate(d)
+}
+
+function monthStart() {
+  const d = new Date()
+  return fmtDate(new Date(d.getFullYear(), d.getMonth(), 1))
+}
+
 const keys = ref([])
 const filterKey = ref('')
-const startAt = ref(isoDaysAgo(6))
+const startAt = ref(isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1))
 const endAt = ref(isoDaysAgo(0))
 const result = ref(null)
+
+const activeQuickRange = computed(() => {
+  if (endAt.value !== isoDaysAgo(0)) return ''
+  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)) return 'week'
+  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)) return 'month'
+  if (startAt.value === monthStart()) return 'thisMonth'
+  return ''
+})
 const loading = ref(false)
 const error = ref('')
 
@@ -53,8 +80,17 @@ onMounted(() => {
   search()
 })
 
+function applyQuickRange(key) {
+  endAt.value = isoDaysAgo(0)
+  if (key === 'week') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)
+  else if (key === 'month') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)
+  else startAt.value = monthStart()
+  search()
+}
+
 function barWidth(v) {
-  return `${Math.max(1.5, (Number(v) || 0) / maxTokens.value * 100)}%`
+  const pct = (Number(v) || 0) / maxTokens.value * 100
+  return `${Math.max(MIN_BAR_PERCENT, pct)}%`
 }
 function fmtInt(n) {
   return n == null ? '—' : Number(n).toLocaleString()
@@ -66,88 +102,128 @@ function fmtPct(v) {
 
 <template>
   <div>
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="text-base font-semibold"><i class="fa-solid fa-chart-line mr-1.5 text-gh-blue"></i>每日用量统计</h2>
-      <span class="text-xs text-gh-muted">按日期统计所选区间内的 token 消耗（无调用的日期补零）</span>
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="ui-card p-3">
+        <div class="text-[11px] text-ink-muted">总请求次数</div>
+        <div class="mt-1 text-[20px] font-semibold leading-tight tnum text-ink">
+          {{ fmtInt(total?.count) }}
+        </div>
+      </div>
+      <div class="ui-card p-3">
+        <div class="text-[11px] text-ink-muted">总 Token</div>
+        <div class="mt-1 text-[20px] font-semibold leading-tight tnum text-ink">
+          {{ fmtTok(total?.totalTokens) }}
+        </div>
+      </div>
+      <div class="ui-card p-3">
+        <div class="text-[11px] text-ink-muted">缓存命中率</div>
+        <div class="mt-1 text-[20px] font-semibold leading-tight tnum text-ink">
+          {{ fmtPct(total?.cacheHitRate) }}
+        </div>
+      </div>
+      <div class="ui-card p-3">
+        <div class="text-[11px] text-ink-muted">错误数</div>
+        <div
+          class="mt-1 text-[20px] font-semibold leading-tight tnum"
+          :class="Number(total?.errors) > 0 ? 'text-danger' : 'text-ink'"
+        >{{ fmtInt(total?.errors) }}</div>
+      </div>
     </div>
 
-    <!-- filters -->
-    <div class="flex flex-wrap items-end gap-2.5 mb-3">
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">Key</label>
-        <select v-model="filterKey" class="usage-input min-w-36">
-          <option value="">全部</option>
-          <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
-        </select>
+    <div class="ui-card mb-4 p-3">
+      <div class="ui-toolbar">
+        <div class="ui-seg" role="group" aria-label="快捷日期范围">
+          <button
+            v-for="r in QUICK_RANGES"
+            :key="r.key"
+            type="button"
+            class="ui-seg-item"
+            :class="{ 'ui-seg-active': activeQuickRange === r.key }"
+            @click="applyQuickRange(r.key)"
+          >{{ r.label }}</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">Key</span>
+          <div class="w-48">
+            <select v-model="filterKey" class="ui-select" aria-label="按 API Key 过滤">
+              <option value="">全部</option>
+              <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">开始</span>
+          <DatePicker v-model="startAt" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">结束</span>
+          <DatePicker v-model="endAt" />
+        </div>
+        <AppButton :loading="loading" @click="search">
+          <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
+          查询
+        </AppButton>
       </div>
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">开始日期</label>
-        <DatePicker v-model="startAt" />
-      </div>
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">结束日期</label>
-        <DatePicker v-model="endAt" />
-      </div>
-      <AppButton
-        variant="primary-green"
-        :loading="loading" @click="search"
-      ><i v-if="!loading" class="fa-solid fa-search mr-1"></i>查询</AppButton>
     </div>
 
-    <p v-if="error" class="text-gh-red text-sm mb-3">{{ error }}</p>
+    <p
+      v-if="error"
+      class="mb-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
+    >{{ error }}</p>
 
-    <div v-if="result" class="panel-tech overflow-x-auto">
-      <table class="w-full min-w-[960px] text-sm">
+    <div v-if="result" class="ui-table-wrap" tabindex="0" role="region" aria-label="每日用量统计表格">
+      <table class="ui-table min-w-[960px]">
         <thead>
-          <tr class="border-b border-gh-border bg-gh-tag/60 text-left text-xs text-gh-muted">
-            <th class="px-3 py-2">日期</th>
-            <th class="px-3 py-2 text-right">请求次数</th>
-            <th class="px-3 py-2 text-right">总 Token</th>
-            <th class="px-3 py-2 text-right">输入 Token</th>
-            <th class="px-3 py-2 text-right">输出 Token</th>
-            <th class="px-3 py-2 text-right">缓存 Token</th>
-            <th class="px-3 py-2 text-right">命中率</th>
-            <th class="px-3 py-2 text-right">错误数</th>
-            <th class="px-3 py-2 w-44">Token 趋势</th>
+          <tr>
+            <th>日期</th>
+            <th class="text-right">请求次数</th>
+            <th class="text-right">总 Token</th>
+            <th class="text-right">输入 Token</th>
+            <th class="text-right">输出 Token</th>
+            <th class="text-right">缓存 Token</th>
+            <th class="text-right">命中率</th>
+            <th class="text-right">错误数</th>
+            <th class="w-44">Token 趋势</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="items.length === 0">
-            <td colspan="9" class="px-4 py-10 text-center text-gh-muted">暂无数据</td>
+            <td colspan="9" class="px-4 py-10 text-center text-ink-muted">暂无数据</td>
           </tr>
-          <tr v-for="i in items" :key="i.date" class="border-b border-gh-border/40 hover:bg-gh-cyan/5 transition-colors">
-            <td class="px-3 py-1.5 font-mono text-xs">{{ i.date }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtInt(i.count) }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-xs font-semibold">{{ fmtTok(i.totalTokens) }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(i.promptTokens) }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(i.completionTokens) }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtTok(i.cachedTokens) }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-xs">{{ fmtPct(i.cacheHitRate) }}</td>
-            <td class="px-3 py-1.5 text-right font-mono text-xs" :class="Number(i.errors) > 0 ? 'text-gh-red font-semibold' : 'text-gh-muted'">
-              {{ fmtInt(i.errors) }}
-            </td>
-            <td class="px-3 py-1.5">
-              <div class="h-2 rounded-full bg-gh-border/40 overflow-hidden">
+          <tr v-for="i in items" :key="i.date">
+            <td class="text-[12px] tnum">{{ i.date }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtInt(i.count) }}</td>
+            <td class="text-right text-[12px] font-semibold tnum">{{ fmtTok(i.totalTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtTok(i.promptTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtTok(i.completionTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtTok(i.cachedTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtPct(i.cacheHitRate) }}</td>
+            <td
+              class="text-right text-[12px] tnum"
+              :class="Number(i.errors) > 0 ? 'font-semibold text-danger' : 'text-ink-muted'"
+            >{{ fmtInt(i.errors) }}</td>
+            <td>
+              <div class="h-1.5 overflow-hidden rounded-full bg-subtle">
                 <div
-                  class="h-full rounded-full bg-gradient-to-r from-gh-blue to-gh-cyan transition-all duration-300"
+                  class="h-full rounded-full bg-accent transition-all duration-300"
                   :style="{ width: barWidth(i.totalTokens) }"
                 />
               </div>
             </td>
           </tr>
-          <!-- 合计 -->
-          <tr v-if="items.length > 0" class="bg-gh-cyan/[0.06] font-medium border-t border-gh-cyan/20">
-            <td class="px-3 py-2 text-xs">合计</td>
-            <td class="px-3 py-2 text-right font-mono text-xs">{{ fmtInt(total.count) }}</td>
-            <td class="px-3 py-2 text-right font-mono text-xs font-semibold">{{ fmtTok(total.totalTokens) }}</td>
-            <td class="px-3 py-2 text-right font-mono text-xs">{{ fmtTok(total.promptTokens) }}</td>
-            <td class="px-3 py-2 text-right font-mono text-xs">{{ fmtTok(total.completionTokens) }}</td>
-            <td class="px-3 py-2 text-right font-mono text-xs">{{ fmtTok(total.cachedTokens) }}</td>
-            <td class="px-3 py-2 text-right font-mono text-xs">{{ fmtPct(total.cacheHitRate) }}</td>
-            <td class="px-3 py-2 text-right font-mono text-xs" :class="Number(total.errors) > 0 ? 'text-gh-red font-semibold' : 'text-gh-muted'">
-              {{ fmtInt(total.errors) }}
-            </td>
-            <td class="px-3 py-2" />
+          <tr v-if="items.length > 0" class="total-row bg-subtle font-semibold">
+            <td class="text-[13px]">合计</td>
+            <td class="text-right text-[12px] tnum">{{ fmtInt(total?.count) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtTok(total?.totalTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtTok(total?.promptTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtTok(total?.completionTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtTok(total?.cachedTokens) }}</td>
+            <td class="text-right text-[12px] tnum">{{ fmtPct(total?.cacheHitRate) }}</td>
+            <td
+              class="text-right text-[12px] tnum"
+              :class="Number(total?.errors) > 0 ? 'text-danger' : 'text-ink-muted'"
+            >{{ fmtInt(total?.errors) }}</td>
+            <td />
           </tr>
         </tbody>
       </table>
@@ -156,19 +232,15 @@ function fmtPct(v) {
 </template>
 
 <style scoped>
-.usage-input {
-  height: 30px;
-  padding: 0 8px;
-  font-size: 12px;
-  background: #0a111d;
-  border: 1px solid var(--color-gh-border);
-  border-radius: 6px;
-  color: var(--color-gh-text);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+.total-row {
+  background: var(--bg-subtle);
 }
-.usage-input:focus {
-  border-color: #22d3ee;
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+
+.total-row:hover {
+  background: var(--bg-subtle);
+}
+
+:deep(th.text-right) {
+  text-align: right;
 }
 </style>

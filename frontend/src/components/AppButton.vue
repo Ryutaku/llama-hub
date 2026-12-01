@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  variant: { type: String, default: 'primary-green' },
+  variant: { type: String, default: 'primary' },
+  size: { type: String, default: 'md' },
   loading: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   block: { type: Boolean, default: false },
@@ -11,61 +12,60 @@ const props = defineProps({
 
 const emit = defineEmits(['click'])
 
-const VARIANTS = {
-  'primary-green':
-    'btn-outline border font-medium border-gh-green/70 bg-gh-green/10 text-gh-green hover:border-gh-green hover:bg-gh-green/20',
-  'primary-blue':
-    'btn-outline border font-medium border-gh-blue/70 bg-gh-blue/10 text-gh-blue hover:border-gh-blue hover:bg-gh-blue/20',
-  secondary:
-    'btn-outline border border-gh-border text-gh-muted hover:text-gh-text hover:border-gh-cyan/50 hover:bg-gh-cyan/5',
-  ghost: 'btn-ghost text-gh-muted hover:text-gh-text hover:bg-gh-cyan/5',
-  danger:
-    'btn-outline border font-medium border-gh-red/70 bg-gh-red/10 text-gh-red hover:border-gh-red hover:bg-gh-red/20',
-  link: 'btn-link text-gh-cyan hover:underline'
+// 旧名兼容：primary-green -> success，primary-blue -> accent
+const VARIANT_ALIASES = {
+  'primary-green': 'success',
+  'primary-blue': 'accent'
 }
+
+const VARIANTS = {
+  primary: 'bg-primary text-primary-fg border border-transparent hover:bg-primary-hover',
+  accent: 'bg-accent text-accent-contrast border border-transparent hover:bg-accent-hover',
+  success: 'bg-success-soft text-success border border-success-line hover:border-success',
+  secondary:
+    'bg-surface text-ink border border-line hover:bg-hover hover:border-line-strong',
+  ghost:
+    'bg-transparent text-ink-secondary border border-transparent hover:bg-hover hover:text-ink',
+  danger: 'bg-danger-soft text-danger border border-danger-line hover:border-danger',
+  link: 'bg-transparent text-accent border border-transparent hover:text-accent-hover hover:underline'
+}
+
+const SIZES = {
+  sm: 'h-7 px-2.5 text-xs gap-1.5',
+  md: 'h-[34px] px-3 text-[13px] gap-1.5',
+  lg: 'h-[38px] px-4 text-sm gap-2'
+}
+
+const resolvedVariant = computed(() => VARIANT_ALIASES[props.variant] || props.variant)
 
 const cls = computed(() => [
-  'btn-ripple inline-flex items-center justify-center gap-1 rounded-md text-sm px-3 h-[30px]',
-  'transition-all duration-150 select-none',
-  'hover:-translate-y-px',
-  'active:translate-y-0 active:scale-95 active:brightness-95',
-  'disabled:opacity-50 disabled:pointer-events-none disabled:hover:translate-y-0 disabled:hover:shadow-none',
-  VARIANTS[props.variant] || VARIANTS['primary-green'],
-  props.block ? 'w-full' : '',
-  props.loading ? 'btn-busy pointer-events-none' : '',
-  props.disabled || props.loading ? 'cursor-not-allowed' : 'cursor-pointer'
+  'inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap select-none',
+  'transition-colors duration-150 active:opacity-90',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+  'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
+  SIZES[props.size] || SIZES.md,
+  VARIANTS[resolvedVariant.value] || VARIANTS.primary,
+  props.block ? 'w-full' : ''
 ])
 
-function spawnRipple(e) {
-  const btn = e.currentTarget
-  if (!btn) return
-  const rect = btn.getBoundingClientRect()
-  const size = Math.max(rect.width, rect.height)
-  const ink = document.createElement('span')
-  ink.className = 'ripple-ink'
-  ink.style.width = ink.style.height = size + 'px'
-  ink.style.background = 'currentColor'
-  const x = (e.clientX ?? rect.left + rect.width / 2) - rect.left - size / 2
-  const y = (e.clientY ?? rect.top + rect.height / 2) - rect.top - size / 2
-  ink.style.left = x + 'px'
-  ink.style.top = y + 'px'
-  btn.appendChild(ink)
-  setTimeout(() => ink.remove(), 500)
-}
-
-function onClick(e) {
+function onClick(event) {
   if (props.disabled || props.loading) {
-    e.preventDefault()
+    event.preventDefault()
     return
   }
-  spawnRipple(e)
-  emit('click', e)
+  emit('click', event)
 }
 </script>
 
 <template>
-  <button :type="type" :class="cls" :disabled="disabled || loading" @click="onClick">
-    <i v-if="loading" class="fa-solid fa-spinner fa-spin"></i>
+  <button
+    :type="type"
+    :class="cls"
+    :disabled="disabled || loading"
+    :aria-busy="loading ? 'true' : undefined"
+    @click="onClick"
+  >
+    <i v-if="loading" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
     <slot />
   </button>
 </template>

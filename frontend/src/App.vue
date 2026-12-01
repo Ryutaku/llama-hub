@@ -1,56 +1,137 @@
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api, setUnauthorizedHandler } from './api'
 import { ui } from './ui'
+import { initTheme, isDark, toggleTheme } from './theme'
 import LoginView from './components/LoginView.vue'
 import DashboardView from './components/DashboardView.vue'
 import ApiKeysView from './components/ApiKeysView.vue'
 import LogsView from './components/LogsView.vue'
 import UsageStatsView from './components/UsageStatsView.vue'
-import AuditLogsView from './components/AuditLogsView.vue';
+import AuditLogsView from './components/AuditLogsView.vue'
 import ModelOpsView from './components/ModelOpsView.vue'
 import ChangePasswordModal from './components/ChangePasswordModal.vue'
+
+const SIDEBAR_STORAGE_KEY = 'llama-hub-sidebar-collapsed'
+const UPSTREAM_POLL_MS = 30000
+const SIDEBAR_WIDTH_PX = 232
+const SIDEBAR_COLLAPSED_WIDTH_PX = 64
+const DESKTOP_BREAKPOINT_PX = 1024
+
+const NAV_GROUPS = [
+  {
+    key: 'observe',
+    label: '观测分析',
+    items: [
+      { key: 'dashboard', label: '仪表盘', icon: 'fa-solid fa-gauge-high' },
+      { key: 'usage', label: '用量统计', icon: 'fa-solid fa-chart-column' },
+      { key: 'logs', label: '调用日志', icon: 'fa-solid fa-table-list' }
+    ]
+  },
+  {
+    key: 'access',
+    label: '网关接入',
+    items: [
+      { key: 'keys', label: 'API Keys', icon: 'fa-solid fa-key' },
+      { key: 'audit', label: '审计日志', icon: 'fa-solid fa-shield-halved' }
+    ]
+  },
+  {
+    key: 'ops',
+    label: '模型运维',
+    items: [{ key: 'ops', label: '模型运维', icon: 'fa-solid fa-server' }]
+  }
+]
+
+const NAV_ITEMS = NAV_GROUPS.flatMap(group =>
+  group.items.map(item => ({ ...item, groupLabel: group.label }))
+)
+
+const tab = ref(tabFromHash())
+
+const TOAST_META = {
+  success: { icon: 'fa-circle-check', tone: 'success' },
+  error: { icon: 'fa-circle-exclamation', tone: 'danger' },
+  info: { icon: 'fa-circle-info', tone: 'info' }
+}
 
 const authed = ref(false)
 const checking = ref(true)
 const username = ref('')
 const showChangePwd = ref(false)
 const showUserMenu = ref(false)
+const mobileNavOpen = ref(false)
 const upstream = ref({ up: false, latencyMs: null })
+
+const userMenuRef = ref(null)
 let pollTimer = null
+let stopTheme = null
+
+function readSidebarCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1'
+  } catch (e) {
+    return false
+  }
+}
+
+const sidebarCollapsed = ref(readSidebarCollapsed())
+
+const sidebarVars = {
+  '--sidebar-expanded': `${SIDEBAR_WIDTH_PX}px`,
+  '--sidebar-collapsed': `${SIDEBAR_COLLAPSED_WIDTH_PX}px`
+}
+
+watch(sidebarCollapsed, value => {
+  try {
+    localStorage.setItem(SIDEBAR_STORAGE_KEY, value ? '1' : '0')
+  } catch (e) {
+    /* 存储不可用时仅保留本次会话状态 */
+  }
+})
+
+const currentItem = computed(
+  () => NAV_ITEMS.find(item => item.key === tab.value) || NAV_ITEMS[0]
+)
+const currentGroupLabel = computed(() => currentItem.value.groupLabel)
+const userInitial = computed(() => (username.value ? username.value.charAt(0).toUpperCase() : 'A'))
+
+const toastMeta = computed(() => TOAST_META[ui.toastType] || TOAST_META.info)
+
+const upstreamLatencyText = computed(() => {
+  const latency = upstream.value.latencyMs
+  return latency == null ? '延迟未知' : `${latency} ms`
+})
+
+const upstreamTitle = computed(() => {
+  const status = upstream.value.up ? '上游正常' : '上游不可达'
+  const latency = upstream.value.latencyMs
+  return latency == null ? status : `${status} · ${latency} ms`
+})
 
 setUnauthorizedHandler(() => {
   authed.value = false
 })
 
-const toastIcon = {
-  success: 'fa-solid fa-circle-check',
-  error: 'fa-solid fa-circle-exclamation',
-  info: 'fa-solid fa-circle-info'
-}
-
-const tabs = [
-  { key: 'dashboard', label: '仪表盘', icon: 'fa-solid fa-gauge-high' },
-  { key: 'keys', label: 'API Keys', icon: 'fa-solid fa-key' },
-  { key: 'logs', label: '调用日志', icon: 'fa-solid fa-table-list' },
-  { key: 'usage', label: '用量统计', icon: 'fa-solid fa-chart-column' },
-  { key: 'audit', label: '审计日志', icon: 'fa-solid fa-shield-halved' },
-  { key: 'ops', label: '模型运维', icon: 'fa-solid fa-server' }
-]
-
 function tabFromHash() {
   const h = location.hash.replace(/^#\/?/, '')
-  return tabs.some(t => t.key === h) ? h : 'dashboard'
+  return NAV_ITEMS.some(item => item.key === h) ? h : 'dashboard'
 }
 
-const tab = ref(tabFromHash())
-watch(tab, v => {
-  const target = '#/' + v
+watch(tab, value => {
+  const target = '#/' + value
   if (location.hash !== target) location.hash = target
 })
+
 function onHashChange() {
   const t = tabFromHash()
   if (t !== tab.value) tab.value = t
+}
+
+function go(key) {
+  tab.value = key
+  mobileNavOpen.value = false
+  showUserMenu.value = false
 }
 
 async function pollUpstream() {
@@ -70,13 +151,13 @@ async function checkAuth() {
       pollUpstream()
     }
   } catch (e) {
-    /* not logged in */
+    /* 未登录 */
   }
   checking.value = false
 }
 
-function onLogined(u) {
-  username.value = u
+function onLogined(name) {
+  username.value = name
   authed.value = true
   pollUpstream()
 }
@@ -91,45 +172,67 @@ async function doLogout() {
   username.value = ''
   tab.value = 'dashboard'
   upstream.value = { up: false, latencyMs: null }
+  showUserMenu.value = false
+  mobileNavOpen.value = false
 }
 
 function onPasswordChanged() {
   showChangePwd.value = false
-  toastLoginAgain()
   doLogout()
 }
 
-function toastLoginAgain() {
-  // 改密成功后 session 失效，强制重新登录
+function onDocumentPointerDown(event) {
+  if (!showUserMenu.value) return
+  const root = userMenuRef.value
+  if (root && !root.contains(event.target)) showUserMenu.value = false
+}
+
+function onGlobalKeydown(event) {
+  if (event.key !== 'Escape') return
+  if (showUserMenu.value) showUserMenu.value = false
+  if (mobileNavOpen.value) mobileNavOpen.value = false
+}
+
+function onWindowResize() {
+  if (window.innerWidth >= DESKTOP_BREAKPOINT_PX && mobileNavOpen.value) {
+    mobileNavOpen.value = false
+  }
 }
 
 onMounted(() => {
+  stopTheme = initTheme()
   checkAuth()
   window.addEventListener('hashchange', onHashChange)
+  document.addEventListener('pointerdown', onDocumentPointerDown)
+  window.addEventListener('keydown', onGlobalKeydown)
+  window.addEventListener('resize', onWindowResize)
   pollTimer = setInterval(() => {
     if (authed.value) pollUpstream()
-  }, 30000)
+  }, UPSTREAM_POLL_MS)
 })
+
 onUnmounted(() => {
   clearInterval(pollTimer)
   window.removeEventListener('hashchange', onHashChange)
+  document.removeEventListener('pointerdown', onDocumentPointerDown)
+  window.removeEventListener('keydown', onGlobalKeydown)
+  window.removeEventListener('resize', onWindowResize)
+  if (stopTheme) stopTheme()
 })
 </script>
 
 <template>
-  <div class="min-h-screen bg-gh-bg">
+  <div class="min-h-screen bg-canvas text-ink">
     <!-- Toast -->
-    <div v-if="ui.showToast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[80] w-max max-w-[calc(100vw-2rem)]">
-      <div
-        class="toast-enter flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm font-medium border shadow-lg backdrop-blur-md"
-        :class="ui.toastType === 'error'
-          ? 'bg-[#1c1117]/95 border-gh-red/60 text-[#ffb3bd] shadow-[0_0_18px_-6px_rgba(240,69,92,0.6)]'
-          : ui.toastType === 'success'
-            ? 'bg-[#0b1713]/95 border-gh-green/60 text-gh-green shadow-[0_0_18px_-6px_rgba(25,181,132,0.6)]'
-            : 'bg-[#101826]/95 border-gh-border text-gh-text'"
-      >
-        <i :class="toastIcon[ui.toastType] || toastIcon.info" class="shrink-0"></i>
-        <span>{{ ui.toastMsg }}</span>
+    <div v-if="ui.showToast" class="fixed left-1/2 top-4 z-[90] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2">
+      <div class="ui-card toast-card toast-enter flex items-center gap-2 px-3.5 py-2 text-[13px]">
+        <i
+          :class="`fa-solid ${toastMeta.icon}`"
+          class="shrink-0"
+          :style="{ color: `var(--${toastMeta.tone})` }"
+          aria-hidden="true"
+        ></i>
+        <span class="text-ink">{{ ui.toastMsg }}</span>
       </div>
     </div>
 
@@ -137,74 +240,172 @@ onUnmounted(() => {
     <LoginView v-if="!checking && !authed" @success="onLogined" />
 
     <!-- Main -->
-    <div v-else-if="authed" class="min-h-screen">
-      <header class="app-header sticky top-0 z-40">
-        <div class="w-full px-3 sm:px-4 h-12 flex items-center gap-2 sm:gap-4">
-          <div class="font-mono font-bold text-base whitespace-nowrap flex items-center gap-2 sm:gap-2.5 tracking-[0.08em] select-none">
-            <span class="brand-badge">
-              <i class="fa-solid fa-bolt-lightning"></i>
-            </span>
-            <span class="brand-text">llama-hub</span>
-            <span class="brand-tag hidden sm:inline-block">GW·CONSOLE</span>
-          </div>
-          <nav class="flex items-center gap-0.5 text-sm flex-1 min-w-0">
-            <button
-              v-for="t in tabs"
-              :key="t.key"
-              class="btn-ripple px-2.5 sm:px-3 py-1.5 rounded-lg whitespace-nowrap transition-all duration-200 active:scale-95"
-              :class="tab === t.key
-                ? 'nav-active'
-                : 'text-gh-muted hover:text-gh-text hover:bg-gh-cyan/5 active:bg-gh-cyan/10'"
-              :title="t.label"
-              @click="tab = t.key"
-            ><i :class="t.icon" class="lg:mr-1.5"></i><span class="hidden lg:inline">{{ t.label }}</span></button>
-          </nav>
+    <div v-else-if="authed" class="flex min-h-screen">
+      <!-- 移动端抽屉遮罩 -->
+      <div
+        v-if="mobileNavOpen"
+        class="fixed inset-0 z-40 bg-black/40 lg:hidden"
+        aria-hidden="true"
+        @click="mobileNavOpen = false"
+      ></div>
 
-          <!-- upstream health indicator -->
-          <div class="flex items-center gap-1.5 text-xs text-gh-muted" title="upstream 健康状态">
-            <span
-              class="w-2.5 h-2.5 rounded-full"
-              :class="upstream.up ? 'dot-live bg-gh-green' : 'bg-gh-red'"
-              :style="{ color: upstream.up ? '#19b584' : '#f0455c' }"
-            />
-            <span class="hidden sm:inline">{{ upstream.up ? 'upstream 正常' : 'upstream 不可达' }}</span>
-          </div>
-
-          <!-- user menu -->
-          <div class="relative">
-            <button
-              class="text-sm text-gh-muted hover:text-gh-text px-2.5 sm:px-3 py-1.5 rounded-md hover:bg-gh-cyan/5 transition-all duration-150 active:scale-95 active:bg-gh-cyan/10"
-              @click="showUserMenu = !showUserMenu"
-            ><i class="fa-solid fa-user-large"></i><span class="hidden sm:inline ml-1">{{ username }} ▾</span></button>
-            <div
-              v-if="showUserMenu"
-              class="modal-pop absolute right-0 mt-1 w-40 bg-gh-panel border border-gh-border rounded-md shadow-xl py-0.5 text-sm"
-            >
-              <button
-                class="w-full text-left px-3 py-1.5 hover:bg-gh-cyan/5 transition-colors active:bg-gh-border/60 active:scale-[0.98]"
-                @click="showUserMenu = false; showChangePwd = true"
-              ><i class="fa-solid fa-lock mr-1.5"></i>修改密码</button>
-              <button
-                class="w-full text-left px-3 py-1.5 hover:bg-gh-red/10 text-gh-red transition-colors active:bg-gh-border/60 active:scale-[0.98]"
-                @click="showUserMenu = false; doLogout()"
-              ><i class="fa-solid fa-right-from-bracket mr-1.5"></i>退出登录</button>
-            </div>
+      <!-- 侧边栏 -->
+      <aside
+        class="app-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-sidebar lg:sticky lg:top-0 lg:h-dvh"
+        :class="[sidebarCollapsed ? 'is-collapsed' : '', mobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0']"
+        :style="sidebarVars"
+        aria-label="主导航"
+      >
+        <div class="brand-row flex h-[52px] shrink-0 items-center gap-2.5 border-b border-line-subtle px-3.5">
+          <span class="brand-mark">
+            <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
+          </span>
+          <div class="sb-label min-w-0">
+            <div class="text-[13px] font-semibold leading-tight tracking-tight">llama-hub</div>
+            <div class="mt-0.5 text-[10px] leading-tight text-ink-muted">Gateway Console</div>
           </div>
         </div>
-      </header>
 
-      <main class="w-full px-4 py-5">
-        <DashboardView v-if="tab === 'dashboard'" :upstream="upstream" :refresh="tab === 'dashboard'" />
-        <ApiKeysView v-else-if="tab === 'keys'" />
-        <LogsView v-else-if="tab === 'logs'" />
-        <UsageStatsView v-else-if="tab === 'usage'" />
-        <AuditLogsView v-else-if="tab === 'audit'" />
-        <ModelOpsView v-else-if="tab === 'ops'" />
-      </main>
+        <nav class="flex-1 overflow-y-auto px-2 py-3">
+          <div v-for="group in NAV_GROUPS" :key="group.key" class="mb-4 last:mb-0">
+            <div class="sb-label px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              {{ group.label }}
+            </div>
+            <button
+              v-for="item in group.items"
+              :key="item.key"
+              type="button"
+              class="sb-item"
+              :class="{ 'is-active': tab === item.key }"
+              :title="item.label"
+              :aria-current="tab === item.key ? 'page' : undefined"
+              @click="go(item.key)"
+            >
+              <i :class="item.icon" class="sb-icon" aria-hidden="true"></i>
+              <span class="sb-label truncate">{{ item.label }}</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="shrink-0 border-t border-line-subtle p-2">
+          <button
+            type="button"
+            class="upstream-card"
+            :title="upstreamTitle"
+            @click="go('ops')"
+          >
+            <span class="dot" :class="upstream.up ? 'is-up' : 'is-down'" aria-hidden="true"></span>
+            <span class="sb-label min-w-0 flex-1 text-left">
+              <span class="block text-[12px] font-medium leading-tight" :class="upstream.up ? 'text-success' : 'text-danger'">
+                {{ upstream.up ? '上游正常' : '上游不可达' }}
+              </span>
+              <span class="mt-0.5 block text-[11px] leading-tight text-ink-muted tnum">{{ upstreamLatencyText }}</span>
+            </span>
+            <i class="sb-label fa-solid fa-chevron-right text-[9px] text-ink-muted" aria-hidden="true"></i>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右侧主区域 -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-line bg-canvas px-3 sm:px-4">
+          <button
+            type="button"
+            class="topbar-btn inline-flex lg:hidden"
+            aria-label="打开导航菜单"
+            @click="mobileNavOpen = true"
+          >
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="topbar-btn hidden lg:inline-flex"
+            :aria-label="sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'"
+            :title="sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'"
+            @click="sidebarCollapsed = !sidebarCollapsed"
+          >
+            <i :class="sidebarCollapsed ? 'fa-solid fa-angles-right' : 'fa-solid fa-angles-left'" aria-hidden="true"></i>
+          </button>
+
+          <div class="flex min-w-0 items-center gap-1.5 text-[13px]">
+            <span class="hidden truncate text-ink-muted sm:inline">{{ currentGroupLabel }}</span>
+            <span class="hidden text-ink-muted sm:inline">/</span>
+            <span class="truncate font-medium text-ink">{{ currentItem.label }}</span>
+          </div>
+
+          <div class="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              class="topbar-btn inline-flex"
+              :aria-label="isDark ? '切换到浅色主题' : '切换到深色主题'"
+              :title="isDark ? '切换到浅色主题' : '切换到深色主题'"
+              @click="toggleTheme"
+            >
+              <i :class="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" aria-hidden="true"></i>
+            </button>
+
+            <div ref="userMenuRef" class="relative">
+              <button
+                type="button"
+                class="topbar-btn inline-flex"
+                aria-haspopup="menu"
+                :aria-expanded="showUserMenu ? 'true' : 'false'"
+                @click="showUserMenu = !showUserMenu"
+              >
+                <span class="avatar" aria-hidden="true">{{ userInitial }}</span>
+                <span class="hidden max-w-[120px] truncate text-[13px] text-ink-secondary sm:inline">{{ username }}</span>
+                <i class="fa-solid fa-chevron-down hidden text-[9px] text-ink-muted sm:inline" aria-hidden="true"></i>
+              </button>
+
+              <div
+                v-if="showUserMenu"
+                class="ui-card user-menu absolute right-0 top-[calc(100%+6px)] z-50 w-44 p-1"
+                role="menu"
+              >
+                <button
+                  type="button"
+                  class="menu-item"
+                  role="menuitem"
+                  @click="showUserMenu = false; showChangePwd = true"
+                >
+                  <i class="fa-solid fa-lock w-3.5 text-center text-[11px]" aria-hidden="true"></i>
+                  修改密码
+                </button>
+                <div class="my-1 h-px bg-line-subtle"></div>
+                <button
+                  type="button"
+                  class="menu-item is-danger"
+                  role="menuitem"
+                  @click="doLogout()"
+                >
+                  <i class="fa-solid fa-right-from-bracket w-3.5 text-center text-[11px]" aria-hidden="true"></i>
+                  退出登录
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6">
+          <div class="max-w-[1440px] mx-auto">
+            <DashboardView
+              v-if="tab === 'dashboard'"
+              :upstream="upstream"
+              :refresh="tab === 'dashboard'"
+              @navigate="tab = $event"
+            />
+            <ApiKeysView v-else-if="tab === 'keys'" />
+            <LogsView v-else-if="tab === 'logs'" />
+            <UsageStatsView v-else-if="tab === 'usage'" />
+            <AuditLogsView v-else-if="tab === 'audit'" />
+            <ModelOpsView v-else-if="tab === 'ops'" />
+          </div>
+        </main>
+      </div>
     </div>
 
     <!-- loading -->
-    <div v-else class="min-h-screen flex items-center justify-center text-gh-muted text-sm">
+    <div v-else class="flex min-h-screen items-center justify-center text-sm text-ink-muted">
       加载中…
     </div>
 
@@ -213,53 +414,192 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.app-header {
-  background: rgba(9, 14, 23, 0.78);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  border-bottom: 1px solid rgba(34, 211, 238, 0.14);
-  box-shadow:
-    inset 0 1px 0 rgba(140, 180, 240, 0.06),
-    0 12px 32px -24px rgba(0, 0, 0, 0.9);
+.app-sidebar {
+  width: var(--sidebar-expanded);
+  transition: width 0.18s ease, transform 0.2s ease;
 }
 
-.brand-badge {
-  width: 26px;
-  height: 26px;
+.brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
   border-radius: 8px;
-  background: linear-gradient(135deg, #22d3ee 0%, #19b584 100%);
-  color: #04121a;
-  font-size: 12px;
-  box-shadow:
-    0 0 14px -2px rgba(34, 211, 238, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-size: 11px;
 }
 
-.brand-text {
-  color: #eaf4ff;
-  text-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
-}
-
-.brand-tag {
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  color: #22d3ee;
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  background: rgba(34, 211, 238, 0.08);
-  border-radius: 4px;
-  padding: 2px 5px 1px;
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
   font-weight: 500;
+  text-align: left;
+  cursor: pointer;
 }
 
-.nav-active {
-  background: rgba(34, 211, 238, 0.1);
-  color: #7deffc;
+.sb-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sb-item.is-active {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
   font-weight: 600;
-  box-shadow:
-    inset 0 0 0 1px rgba(34, 211, 238, 0.3),
-    0 0 14px -4px rgba(34, 211, 238, 0.45);
+}
+
+.sb-icon {
+  width: 16px;
+  flex: 0 0 auto;
+  text-align: center;
+  font-size: 13px;
+}
+
+.sb-item.is-active .sb-icon {
+  color: var(--accent);
+}
+
+.upstream-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.upstream-card:hover {
+  border-color: var(--border-default);
+  background: var(--bg-hover);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 9999px;
+}
+
+.dot.is-up {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-bg);
+}
+
+.dot.is-down {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
+
+.topbar-btn {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.topbar-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border-default);
+  border-radius: 9999px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.menu-item.is-danger {
+  color: var(--danger);
+}
+
+.menu-item.is-danger:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.toast-card {
+  box-shadow: 0 8px 24px -16px rgb(9 14 23 / 0.35), 0 1px 2px rgb(9 14 23 / 0.06);
+}
+
+.user-menu {
+  box-shadow: 0 12px 32px -18px rgb(9 14 23 / 0.45), 0 2px 6px rgb(9 14 23 / 0.06);
+}
+
+@media (min-width: 1024px) {
+  .app-sidebar.is-collapsed {
+    width: var(--sidebar-collapsed);
+  }
+
+  .app-sidebar.is-collapsed .sb-label {
+    display: none;
+  }
+
+  .app-sidebar.is-collapsed .brand-row {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .app-sidebar.is-collapsed .sb-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-sidebar.is-collapsed .upstream-card {
+    justify-content: center;
+    padding: 8px 0;
+  }
 }
 </style>

@@ -1,20 +1,49 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { api } from '../api'
 import DatePicker from './DatePicker.vue'
 import AppButton from './AppButton.vue'
 import Pagination from './Pagination.vue'
+import PageHeader from './PageHeader.vue'
+import StatusBadge from './StatusBadge.vue'
 
-function today() {
-  const d = new Date()
+const QUICK_RANGE_DAYS_WEEK = 7
+const QUICK_RANGE_DAYS_MONTH = 30
+
+const QUICK_RANGES = [
+  { key: 'today', label: '今天' },
+  { key: 'week', label: `近 ${QUICK_RANGE_DAYS_WEEK} 天` },
+  { key: 'month', label: `近 ${QUICK_RANGE_DAYS_MONTH} 天` }
+]
+
+function fmtDate(d) {
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${d.getFullYear()}-${m}-${day}`
 }
 
+function today() {
+  return fmtDate(new Date())
+}
+
+function isoDaysAgo(n) {
+  const d = new Date()
+  d.setDate(d.getDate() - n)
+  return fmtDate(d)
+}
+
 const startAt = ref(today())
 const endAt = ref(today())
 const logs = ref([])
+
+const activeQuickRange = computed(() => {
+  const t = today()
+  if (endAt.value !== t) return ''
+  if (startAt.value === t) return 'today'
+  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)) return 'week'
+  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)) return 'month'
+  return ''
+})
 const total = ref(0)
 const page = ref(1)
 const size = ref(15)
@@ -22,16 +51,22 @@ const loading = ref(false)
 const error = ref('')
 
 const ACTIONS = {
-  LOGIN_OK: { label: '登录成功', cls: 'text-gh-green border-gh-green/50' },
-  LOGIN_FAIL: { label: '登录失败', cls: 'text-gh-red border-gh-red/50' },
-  LOGOUT: { label: '登出', cls: 'text-gh-muted border-gh-border' },
-  PASSWORD_CHANGE: { label: '修改密码', cls: 'text-gh-orange border-gh-orange/50' },
-  KEY_CREATE: { label: '创建 Key', cls: 'text-gh-blue border-gh-blue/50' },
-  KEY_UPDATE: { label: '更新 Key', cls: 'text-gh-blue border-gh-blue/50' },
-  KEY_DELETE: { label: '删除 Key', cls: 'text-gh-red border-gh-red/50' },
-  KEY_REVEAL: { label: '查看 Key', cls: 'text-gh-blue border-gh-blue/50' },
-  CONFIG_CHANGE: { label: '配置变更', cls: 'text-gh-orange border-gh-orange/50' }
+  LOGIN_OK: { label: '登录成功', tone: 'success' },
+  LOGIN_FAIL: { label: '登录失败', tone: 'danger' },
+  LOGOUT: { label: '登出', tone: 'neutral' },
+  PASSWORD_CHANGE: { label: '修改密码', tone: 'warning' },
+  KEY_CREATE: { label: '创建 Key', tone: 'info' },
+  KEY_UPDATE: { label: '更新 Key', tone: 'info' },
+  KEY_DELETE: { label: '删除 Key', tone: 'danger' },
+  KEY_REVEAL: { label: '查看 Key', tone: 'info' },
+  CONFIG_CHANGE: { label: '配置变更', tone: 'warning' },
+  MODEL_START: { label: '启动模型', tone: 'success' },
+  MODEL_STOP: { label: '停止模型', tone: 'warning' },
+  MODEL_CONFIG_CHANGE: { label: '模型参数变更', tone: 'warning' },
+  MODEL_SNAPSHOT: { label: '服务器快照', tone: 'info' }
 }
+
+const UNKNOWN_ACTION = { label: '—', tone: 'neutral' }
 
 async function load() {
   loading.value = true
@@ -57,66 +92,88 @@ function search() {
   load()
 }
 
+function applyQuickRange(key) {
+  endAt.value = today()
+  if (key === 'today') startAt.value = today()
+  else if (key === 'week') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)
+  else startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)
+  search()
+}
+
 function fmtTime(t) {
   if (!t) return '—'
   return String(t).replace('T', ' ').slice(0, 19)
 }
 
 function actionInfo(a) {
-  return ACTIONS[a] || { label: a, cls: 'text-gh-muted border-gh-border' }
+  return ACTIONS[a] || { ...UNKNOWN_ACTION, label: a }
 }
 </script>
 
 <template>
   <div>
-    <h2 class="text-base font-semibold mb-3"><i class="fa-solid fa-shield-halved mr-1.5 text-gh-blue"></i>审计日志</h2>
+    <PageHeader
+      title="审计日志"
+      description="记录登录、改密、API Key 变更及模型运维等管理端敏感操作"
+    />
 
-    <!-- filters -->
-    <div class="flex flex-wrap items-end gap-2.5 mb-3">
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">开始日期</label>
-        <DatePicker v-model="startAt" />
+    <div class="ui-card mb-4 mt-4 p-3">
+      <div class="ui-toolbar">
+        <div class="ui-seg" role="group" aria-label="快捷日期范围">
+          <button
+            v-for="r in QUICK_RANGES"
+            :key="r.key"
+            type="button"
+            class="ui-seg-item"
+            :class="{ 'ui-seg-active': activeQuickRange === r.key }"
+            @click="applyQuickRange(r.key)"
+          >{{ r.label }}</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">开始</span>
+          <DatePicker v-model="startAt" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">结束</span>
+          <DatePicker v-model="endAt" />
+        </div>
+        <AppButton :loading="loading" @click="search">
+          <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
+          查询
+        </AppButton>
       </div>
-      <div>
-        <label class="block text-[11px] text-gh-muted mb-0.5">结束日期</label>
-        <DatePicker v-model="endAt" />
-      </div>
-      <AppButton
-        variant="primary-green"
-        :loading="loading" @click="search"
-      ><i v-if="!loading" class="fa-solid fa-search mr-1"></i>查询</AppButton>
     </div>
 
-    <p v-if="error" class="text-gh-red text-sm mb-3">{{ error }}</p>
+    <p
+      v-if="error"
+      class="mb-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
+    >{{ error }}</p>
 
-    <div class="panel-tech overflow-x-auto">
-      <table class="w-full min-w-[680px] text-sm">
+    <div class="ui-table-wrap" tabindex="0" role="region" aria-label="审计日志表格">
+      <table class="ui-table min-w-[760px]">
         <thead>
-          <tr class="border-b border-gh-border bg-gh-tag/60 text-left text-xs text-gh-muted">
-            <th class="px-3 py-2">时间</th>
-            <th class="px-3 py-2">用户</th>
-            <th class="px-3 py-2">动作</th>
-            <th class="px-3 py-2">目标</th>
-            <th class="px-3 py-2">详情</th>
-            <th class="px-3 py-2">来源 IP</th>
+          <tr>
+            <th>时间</th>
+            <th>用户</th>
+            <th>动作</th>
+            <th>目标</th>
+            <th>详情</th>
+            <th>来源 IP</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="!loading && logs.length === 0">
-            <td colspan="6" class="px-4 py-10 text-center text-gh-muted">暂无记录</td>
+            <td colspan="6" class="px-4 py-10 text-center text-ink-muted">暂无记录</td>
           </tr>
-          <tr v-for="l in logs" :key="l.id" class="border-b border-gh-border/40 hover:bg-gh-cyan/5 transition-colors">
-            <td class="px-3 py-1.5 text-xs text-gh-muted font-mono whitespace-nowrap">{{ fmtTime(l.createdAt) }}</td>
-            <td class="px-3 py-1.5 text-xs">{{ l.username }}</td>
-            <td class="px-3 py-1.5">
-              <span
-                class="inline-block px-2 py-0.5 rounded-full text-xs border"
-                :class="actionInfo(l.action).cls"
-              >{{ actionInfo(l.action).label }}</span>
+          <tr v-for="l in logs" :key="l.id">
+            <td class="whitespace-nowrap text-[12px] tnum text-ink-muted">{{ fmtTime(l.createdAt) }}</td>
+            <td class="text-[12px]">{{ l.username }}</td>
+            <td>
+              <StatusBadge :tone="actionInfo(l.action).tone">{{ actionInfo(l.action).label }}</StatusBadge>
             </td>
-            <td class="px-3 py-1.5 text-xs text-gh-muted">{{ l.target || '—' }}</td>
-            <td class="px-3 py-1.5 text-xs text-gh-muted break-all">{{ l.detail || '—' }}</td>
-            <td class="px-3 py-1.5 text-xs font-mono text-gh-muted">{{ l.ip || '—' }}</td>
+            <td class="text-[12px] text-ink-muted">{{ l.target || '—' }}</td>
+            <td class="break-all text-[12px] text-ink-muted">{{ l.detail || '—' }}</td>
+            <td class="text-[12px] tnum text-ink-muted">{{ l.ip || '—' }}</td>
           </tr>
         </tbody>
       </table>

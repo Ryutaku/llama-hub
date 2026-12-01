@@ -1,5 +1,12 @@
 import { reactive } from 'vue'
 
+const TOAST_DURATION_MS = 3200
+const COMPACT_THRESHOLD = 1000
+const COMPACT_MILLION = 1000000
+const COMPACT_ROUND_AT = 100
+const MS_PER_SECOND = 1000
+const MS_PER_MINUTE = 60000
+
 export const ui = reactive({
   toastMsg: '',
   toastType: 'info',
@@ -13,19 +20,19 @@ export function toast(msg, type = 'info') {
   clearTimeout(toast._timer)
   toast._timer = setTimeout(() => {
     ui.showToast = false
-  }, 3200)
+  }, TOAST_DURATION_MS)
 }
 
 export function fmtTok(n) {
   if (n == null) return '—'
   const v = Number(n)
-  if (v >= 1000000) {
-    const x = v / 1000000
-    return (x >= 100 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, '')) + 'M'
+  if (v >= COMPACT_MILLION) {
+    const x = v / COMPACT_MILLION
+    return (x >= COMPACT_ROUND_AT ? Math.round(x) : x.toFixed(1).replace(/\.0$/, '')) + 'M'
   }
-  if (v >= 1000) {
-    const x = v / 1000
-    return (x >= 100 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, '')) + 'k'
+  if (v >= COMPACT_THRESHOLD) {
+    const x = v / COMPACT_THRESHOLD
+    return (x >= COMPACT_ROUND_AT ? Math.round(x) : x.toFixed(1).replace(/\.0$/, '')) + 'k'
   }
   return String(v)
 }
@@ -33,7 +40,7 @@ export function fmtTok(n) {
 export function fmtDuration(v) {
   if (v == null) return '—'
   const n = Number(v)
-  if (n >= 60000) return (n / 60000).toFixed(1).replace(/\.0$/, '') + ' 分钟'
-  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 's'
+  if (n >= MS_PER_MINUTE) return (n / MS_PER_MINUTE).toFixed(1).replace(/\.0$/, '') + ' 分钟'
+  if (n >= MS_PER_SECOND) return (n / MS_PER_SECOND).toFixed(1).replace(/\.0$/, '') + 's'
   return Math.round(n) + 'ms'
 }

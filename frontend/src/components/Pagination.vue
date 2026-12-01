@@ -10,6 +10,7 @@ const props = defineProps({
 const emit = defineEmits(['update:page', 'update:size', 'change'])
 
 const SIZES = [10, 15, 20, 50, 100]
+const SIZE_MENU_HEIGHT_PX = 132
 
 const totalPages = computed(() => Math.max(1, Math.ceil(props.total / props.size)))
 const cur = computed(() => Math.min(Math.max(props.page, 1), totalPages.value))
@@ -63,7 +64,6 @@ function setSize(s) {
 const sizeOpen = ref(false)
 const sizeUp = ref(false)
 const sizeBox = ref(null)
-const MENU_H = 132
 
 function toggleSize() {
   if (sizeOpen.value) {
@@ -74,7 +74,7 @@ function toggleSize() {
   if (btn) {
     const rect = btn.getBoundingClientRect()
     sizeUp.value =
-      window.innerHeight - rect.bottom < MENU_H && rect.top > MENU_H
+      window.innerHeight - rect.bottom < SIZE_MENU_HEIGHT_PX && rect.top > SIZE_MENU_HEIGHT_PX
   }
   sizeOpen.value = true
 }
@@ -115,34 +115,34 @@ onBeforeUnmount(() => {
   <div v-else class="pagination-bar">
     <div class="pagination-left">
       <span class="pagination-stats">显示第 {{ fmt(start) }} 到 {{ fmt(end) }} 条，共 {{ fmt(total) }} 条</span>
-      <div class="size-dropdown" ref="sizeBox">
+      <div ref="sizeBox" class="size-dropdown">
         <div class="size-anchor">
           <button type="button" class="page-size-btn" :class="{ open: sizeOpen }" @click="toggleSize">
             {{ size }}
-            <i class="fa-solid fa-chevron-down size-caret"></i>
+            <i class="fa-solid fa-chevron-down size-caret" aria-hidden="true"></i>
           </button>
-        <ul v-if="sizeOpen" class="size-menu" :class="{ up: sizeUp }" role="listbox" aria-label="每页条数">
-          <li
-            v-for="s in SIZES"
-            :key="s"
-            class="size-option"
-            :class="{ active: s === size }"
-            role="option"
-            :aria-selected="s === size"
-            @click="pickSize(s)"
-          >
-            <span>{{ s }}</span>
-            <i v-if="s === size" class="fa-solid fa-check text-[10px]"></i>
-          </li>
-        </ul>
+          <ul v-if="sizeOpen" class="size-menu" :class="{ up: sizeUp }" role="listbox" aria-label="每页条数">
+            <li
+              v-for="s in SIZES"
+              :key="s"
+              class="size-option"
+              :class="{ active: s === size }"
+              role="option"
+              :aria-selected="s === size"
+              @click="pickSize(s)"
+            >
+              <span>{{ s }}</span>
+              <i v-if="s === size" class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
+            </li>
+          </ul>
         </div>
-        <span class="text-xs text-gh-muted whitespace-nowrap">条 / 页</span>
+        <span class="size-hint">条 / 页</span>
       </div>
     </div>
 
     <nav class="page-nav" aria-label="分页导航">
       <button type="button" class="page-item" title="上一页" aria-label="上一页" :disabled="cur <= 1" @click="go(cur - 1)">
-        <i class="fa-solid fa-chevron-left"></i>
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
       </button>
       <template v-for="(it, i) in pageItems" :key="`${i}-${it}`">
         <span v-if="it === 'gap'" class="page-item page-ellipsis">…</span>
@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
         >{{ it }}</button>
       </template>
       <button type="button" class="page-item" title="下一页" aria-label="下一页" :disabled="cur >= totalPages" @click="go(cur + 1)">
-        <i class="fa-solid fa-chevron-right"></i>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
       </button>
     </nav>
   </div>
@@ -175,13 +175,13 @@ onBeforeUnmount(() => {
 .pagination-left {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
 .pagination-stats {
-  font-size: 13px;
-  color: var(--color-gh-text);
+  font-size: 12px;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -197,40 +197,43 @@ onBeforeUnmount(() => {
 }
 
 .page-size-btn {
-  height: 30px;
-  min-width: 64px;
-  padding: 0 10px;
+  height: 32px;
+  min-width: 62px;
+  padding: 0 9px;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid var(--color-gh-border);
+  border: 1px solid var(--border-default);
   border-radius: 8px;
-  background-color: #0a111d;
-  color: var(--color-gh-text);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
+
 .page-size-btn:hover,
 .page-size-btn.open {
-  border-color: rgba(34, 211, 238, 0.45);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
 }
-.page-size-btn:focus {
-  border-color: var(--color-gh-cyan);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
-}
+
 .size-caret {
-  font-size: 10px;
-  color: var(--color-gh-muted);
-  transition: transform 0.15s ease, color 0.15s ease;
+  font-size: 9px;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
 }
+
 .page-size-btn.open .size-caret {
   transform: rotate(180deg);
-  color: var(--color-gh-cyan);
+}
+
+.size-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .size-menu {
@@ -245,11 +248,12 @@ onBeforeUnmount(() => {
   list-style: none;
   display: flex;
   flex-direction: column;
-  background: var(--color-gh-panel);
-  border: 1px solid var(--color-gh-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
   border-radius: 8px;
-  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(140, 180, 240, 0.07);
+  box-shadow: 0 12px 28px -16px rgb(9 14 23 / 0.35), 0 2px 6px rgb(9 14 23 / 0.06);
 }
+
 .size-menu.up {
   top: auto;
   bottom: calc(100% + 6px);
@@ -265,76 +269,81 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--color-gh-text);
+  color: var(--text-secondary);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
 }
+
 .size-option:hover {
-  background: rgba(34, 211, 238, 0.12);
-  color: #7ee7f8;
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
+
 .size-option.active {
-  color: #7ee7f8;
-  font-weight: 700;
+  color: var(--accent);
+  font-weight: 600;
 }
+
 .size-option.active .fa-check {
-  color: var(--color-gh-cyan);
+  color: var(--accent);
 }
 
 .page-nav {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--color-gh-border);
-  border-radius: 8px;
   overflow: hidden;
-  background-color: #0a111d;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
 }
 
 .page-item {
-  height: 30px;
-  min-width: 30px;
+  height: 32px;
+  min-width: 32px;
   padding: 0 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-right: 1px solid var(--color-gh-border);
+  flex: 0 0 auto;
+  border: 0;
+  border-right: 1px solid var(--border-subtle);
   background: transparent;
-  color: var(--color-gh-text);
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   user-select: none;
-  flex: 0 0 auto;
-  transition: background-color 0.12s ease, color 0.12s ease;
 }
+
 .page-item:last-child {
-  border-right: none;
+  border-right: 0;
 }
+
 .page-item i {
-  font-size: 11px;
+  font-size: 10px;
 }
+
 .page-item:hover:not(:disabled):not(.page-active) {
-  background-color: #101c2e;
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
-.page-item:active:not(:disabled):not(.page-active) {
-  background-color: #16233a;
-}
+
 .page-item:disabled {
-  color: #4d5f78;
+  color: var(--text-muted);
+  opacity: 0.5;
   cursor: not-allowed;
 }
+
 .page-item.page-active {
-  background: rgba(34, 211, 238, 0.14);
-  color: #7ee7f8;
-  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .page-ellipsis {
-  min-width: 26px;
-  color: var(--color-gh-muted);
+  min-width: 28px;
+  color: var(--text-muted);
   cursor: default;
 }
 </style>
