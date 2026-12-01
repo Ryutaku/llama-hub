@@ -114,7 +114,7 @@ function actionInfo(a) {
   <div>
     <PageHeader
       title="审计日志"
-      description="记录登录、改密、API Key 变更及模型运维等管理端敏感操作"
+      description="记录登录、改密与 API Key 变更等管理端敏感操作"
     />
 
     <div class="ui-card mb-4 mt-4 p-3">

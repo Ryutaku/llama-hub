@@ -99,21 +99,5 @@ export const api = {
   revealKey: (id) => request(`/api/admin/keys/${id}/reveal`, { method: 'POST' }),
   logs: (params) => request(`/api/admin/logs?${qs(params)}`),
   exportLogs: (params) => downloadCsv(`/api/admin/logs/export?${qs(params)}`),
-  auditLogs: (params) => request(`/api/admin/audit-logs?${qs(params)}`),
-  modelStatus: () => request('/api/admin/model/status'),
-  modelStart: () => request('/api/admin/model/start', { method: 'POST' }),
-  modelStop: () => request('/api/admin/model/stop', { method: 'POST' }),
-  modelConfig: () => request('/api/admin/model/config'),
-  modelSnapshot: () => request('/api/admin/model/config/snapshot', { method: 'POST' }),
-  modelPresets: () => request('/api/admin/model/presets'),
-  modelPresetSave: (name, note, args, env) =>
-    request('/api/admin/model/presets', { method: 'POST', body: JSON.stringify({ name, note: note || '', args: args || '', env: env || '' }) }),
-  modelPresetUpdate: (id, name, note) =>
-    request(`/api/admin/model/presets/${id}`, { method: 'PUT', body: JSON.stringify({ name, note: note || '' }) }),
-  modelPresetDelete: (id) => request(`/api/admin/model/presets/${id}`, { method: 'DELETE' }),
-  modelPresetDiff: (id) => request(`/api/admin/model/presets/${id}/diff`),
-  modelPresetApply: (id) => request(`/api/admin/model/presets/${id}/apply`, { method: 'POST' }),
-  modelPresetStart: (id) => request(`/api/admin/model/presets/${id}/start`, { method: 'POST' }),
-  modelLogsUrl: () => apiBase + '/api/admin/model/logs',
-  modelEventsUrl: () => apiBase + '/api/admin/model/events'
+  auditLogs: (params) => request(`/api/admin/audit-logs?${qs(params)}`)
 }

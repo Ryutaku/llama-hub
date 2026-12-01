@@ -9,7 +9,6 @@ import ApiKeysView from './components/ApiKeysView.vue'
 import LogsView from './components/LogsView.vue'
 import UsageStatsView from './components/UsageStatsView.vue'
 import AuditLogsView from './components/AuditLogsView.vue'
-import ModelOpsView from './components/ModelOpsView.vue'
 import ChangePasswordModal from './components/ChangePasswordModal.vue'
 
 const SIDEBAR_STORAGE_KEY = 'llama-hub-sidebar-collapsed'
@@ -35,11 +34,6 @@ const NAV_GROUPS = [
       { key: 'keys', label: 'API Keys', icon: 'fa-solid fa-key' },
       { key: 'audit', label: '审计日志', icon: 'fa-solid fa-shield-halved' }
     ]
-  },
-  {
-    key: 'ops',
-    label: '模型运维',
-    items: [{ key: 'ops', label: '模型运维', icon: 'fa-solid fa-server' }]
   }
 ]
 
@@ -288,12 +282,7 @@ onUnmounted(() => {
         </nav>
 
         <div class="shrink-0 border-t border-line-subtle p-2">
-          <button
-            type="button"
-            class="upstream-card"
-            :title="upstreamTitle"
-            @click="go('ops')"
-          >
+          <div class="upstream-card" :title="upstreamTitle">
             <span class="dot" :class="upstream.up ? 'is-up' : 'is-down'" aria-hidden="true"></span>
             <span class="sb-label min-w-0 flex-1 text-left">
               <span class="block text-[12px] font-medium leading-tight" :class="upstream.up ? 'text-success' : 'text-danger'">
@@ -301,8 +290,7 @@ onUnmounted(() => {
               </span>
               <span class="mt-0.5 block text-[11px] leading-tight text-ink-muted tnum">{{ upstreamLatencyText }}</span>
             </span>
-            <i class="sb-label fa-solid fa-chevron-right text-[9px] text-ink-muted" aria-hidden="true"></i>
-          </button>
+          </div>
         </div>
       </aside>
 
@@ -392,13 +380,11 @@ onUnmounted(() => {
               v-if="tab === 'dashboard'"
               :upstream="upstream"
               :refresh="tab === 'dashboard'"
-              @navigate="tab = $event"
             />
             <ApiKeysView v-else-if="tab === 'keys'" />
             <LogsView v-else-if="tab === 'logs'" />
             <UsageStatsView v-else-if="tab === 'usage'" />
             <AuditLogsView v-else-if="tab === 'audit'" />
-            <ModelOpsView v-else-if="tab === 'ops'" />
           </div>
         </main>
       </div>
@@ -481,12 +467,6 @@ onUnmounted(() => {
   border-radius: 8px;
   background: var(--bg-surface);
   text-align: left;
-  cursor: pointer;
-}
-
-.upstream-card:hover {
-  border-color: var(--border-default);
-  background: var(--bg-hover);
 }
 
 .dot {

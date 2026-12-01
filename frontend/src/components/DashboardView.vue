@@ -13,8 +13,6 @@ const props = defineProps({
   refresh: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['navigate'])
-
 const loading = ref(true)
 const error = ref('')
 const data = ref(null)
@@ -445,16 +443,6 @@ const tokChartOption = computed(() => {
             <div class="mt-0.5 text-[13px] font-medium tnum text-ink">每 {{ UPSTREAM_PROBE_SECONDS }}s</div>
           </div>
         </div>
-
-        <AppButton
-          class="mt-3"
-          variant="secondary"
-          size="sm"
-          @click="emit('navigate', 'ops')"
-        >
-          <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
-          前往模型运维
-        </AppButton>
       </div>
     </div>
   </div>
