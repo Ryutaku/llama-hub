@@ -53,6 +53,10 @@ public class ResponsesProxyService {
     @Value("${gateway.upstream:http://127.0.0.1:18082}")
     private String upstream;
 
+    // 上游模型服务的 API Key；客户端带来的 Authorization 只用于网关鉴权，转发时换成这一把
+    @Value("${gateway.upstream-api-key:}")
+    private String upstreamApiKey;
+
     @Value("${gateway.log.body-enabled:false}")
     private boolean bodyEnabled;
 
@@ -316,6 +320,9 @@ public class ResponsesProxyService {
             while (values.hasMoreElements()) {
                 headers.add(name, values.nextElement());
             }
+        }
+        if (upstreamApiKey != null && !upstreamApiKey.isBlank()) {
+            headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + upstreamApiKey);
         }
         return headers;
     }

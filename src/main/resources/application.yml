@@ -21,6 +21,8 @@ spring:
 
 gateway:
   upstream: http://192.168.2.185:18082
+  # 上游 Strata 服务的 API Key；非空时转发统一带 Authorization: Bearer，客户端凭据不透传
+  upstream-api-key: sk-strata-be-PHxFWCdv7PkL17lrLIBd3VYoT0_vT7tr9841g4V8
   model:
     ssh-host: 192.168.2.185
     ssh-port: 22
