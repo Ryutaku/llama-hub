@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { api } from '../api'
 import { isDark, toggleTheme } from '../theme'
 import AppButton from './AppButton.vue'
+import BrandLogo from './BrandLogo.vue'
 
 const emit = defineEmits(['success'])
 
@@ -67,9 +68,7 @@ async function submit() {
 
       <!-- 顶部品牌 -->
       <div class="relative z-10 flex items-center gap-3">
-        <span class="hero-brand-mark">
-          <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
-        </span>
+        <BrandLogo :size="36" />
         <span class="font-mono text-[16px] font-semibold tracking-tight text-white">llama-hub</span>
         <span class="rounded-md border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium tracking-[0.14em] text-[#a1a8b8]">
           API GATEWAY
@@ -138,9 +137,7 @@ async function submit() {
       <!-- 顶部栏 -->
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 lg:invisible">
-          <span class="mobile-brand-mark">
-            <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
-          </span>
+          <BrandLogo :size="30" />
           <span class="font-mono text-[15px] font-semibold tracking-tight text-ink">llama-hub</span>
         </div>
 
@@ -255,32 +252,6 @@ async function submit() {
   background-size: 24px 24px;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.2) 70%, transparent);
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.2) 70%, transparent);
-}
-
-.hero-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #0d1017;
-  font-size: 15px;
-}
-
-.mobile-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  border-radius: 8px;
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-fg);
-  font-size: 13px;
 }
 
 .hero-arch-card {

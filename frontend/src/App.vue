@@ -10,6 +10,7 @@ import LogsView from './components/LogsView.vue'
 import UsageStatsView from './components/UsageStatsView.vue'
 import AuditLogsView from './components/AuditLogsView.vue'
 import ChangePasswordModal from './components/ChangePasswordModal.vue'
+import BrandLogo from './components/BrandLogo.vue'
 
 const SIDEBAR_STORAGE_KEY = 'llama-hub-sidebar-collapsed'
 const UPSTREAM_POLL_MS = 30000
@@ -251,9 +252,7 @@ onUnmounted(() => {
         aria-label="主导航"
       >
         <div class="brand-row flex h-[52px] shrink-0 items-center gap-2.5 border-b border-line-subtle px-3.5">
-          <span class="brand-mark">
-            <i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i>
-          </span>
+          <BrandLogo :size="28" />
           <div class="sb-label min-w-0">
             <div class="text-[13px] font-semibold leading-tight tracking-tight">llama-hub</div>
             <div class="mt-0.5 text-[10px] leading-tight text-ink-muted">Gateway Console</div>
@@ -403,19 +402,6 @@ onUnmounted(() => {
 .app-sidebar {
   width: var(--sidebar-expanded);
   transition: width 0.18s ease, transform 0.2s ease;
-}
-
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  flex: 0 0 auto;
-  border-radius: 8px;
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-fg);
-  font-size: 11px;
 }
 
 .sb-item {
