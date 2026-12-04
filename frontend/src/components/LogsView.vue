@@ -123,7 +123,7 @@ async function doExport() {
 
 function fmtTime(t) {
   if (!t) return '—'
-  return String(t).replace('T', ' ').slice(0, 16)
+  return String(t).replace('T', ' ').slice(0, 19)
 }
 function fmtRate(v) {
   return v == null ? '—' : `${Math.round(v)} tok/s`
