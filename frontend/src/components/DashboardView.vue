@@ -111,37 +111,92 @@ function barWidth(v) {
   return Math.min(100, Math.round(v * 100))
 }
 
+const BAR_TOP_RADIUS = [5, 5, 0, 0]
+const BAR_WIDTH_WEEK = 32
+const BAR_WIDTH_DEFAULT = 26
+const BAR_WIDTH_DENSE = 18
+const BAR_WEEK_MAX_DAYS = 7
+const BAR_DEFAULT_MAX_DAYS = 14
+const Y_AXIS_SPLIT_COUNT = 4
+const ISO_YEAR_PREFIX = /^\d{4}-/
+
 const CHART_THEME = {
   light: {
-    axisLine: 'rgba(17, 24, 39, 0.10)',
-    splitLine: 'rgba(17, 24, 39, 0.07)',
-    axisLabel: '#6b7280',
+    axisLine: 'rgba(15, 23, 42, 0.10)',
+    splitLine: 'rgba(15, 23, 42, 0.06)',
+    axisLabel: '#64748b',
+    axisPointerShadow: 'rgba(15, 23, 42, 0.04)',
     tooltipBg: '#ffffff',
-    tooltipBorder: '#e4e7ec',
-    tooltipText: '#111827',
-    legend: '#6b7280',
+    tooltipBorder: '#e2e8f0',
+    tooltipText: '#0f172a',
+    tooltipMuted: '#64748b',
+    tooltipDivider: '#f1f5f9',
+    tooltipShadow: '0 8px 24px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05)',
+    legend: '#475569',
     line: '#2563eb',
-    areaTop: 'rgba(37, 99, 235, 0.22)',
+    areaTop: 'rgba(37, 99, 235, 0.20)',
     areaBottom: 'rgba(37, 99, 235, 0)',
-    cached: '#bbf7d0',
-    prompt: '#16a34a',
-    completion: '#2563eb'
+    cached: '#8dd5c1',
+    cachedTop: '#7ccdb7',
+    cachedBottom: '#a2e0ce',
+    prompt: '#10b981',
+    promptTop: '#16c48a',
+    promptBottom: '#0d9e6e',
+    completion: '#3b82f6',
+    completionTop: '#4e91f8',
+    completionBottom: '#2563eb'
   },
   dark: {
     axisLine: 'rgba(255, 255, 255, 0.10)',
     splitLine: 'rgba(255, 255, 255, 0.07)',
     axisLabel: '#788092',
+    axisPointerShadow: 'rgba(255, 255, 255, 0.04)',
     tooltipBg: '#13151a',
     tooltipBorder: '#353a49',
     tooltipText: '#f3f4f6',
-    legend: '#788092',
+    tooltipMuted: '#9ca3af',
+    tooltipDivider: 'rgba(255, 255, 255, 0.08)',
+    tooltipShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
+    legend: '#9ca3af',
     line: '#60a5fa',
     areaTop: 'rgba(96, 165, 250, 0.26)',
     areaBottom: 'rgba(96, 165, 250, 0)',
     cached: 'rgba(52, 211, 153, 0.35)',
+    cachedTop: 'rgba(52, 211, 153, 0.42)',
+    cachedBottom: 'rgba(52, 211, 153, 0.28)',
     prompt: '#34d399',
-    completion: '#60a5fa'
+    promptTop: '#34d399',
+    promptBottom: '#10b981',
+    completion: '#60a5fa',
+    completionTop: '#60a5fa',
+    completionBottom: '#3b82f6'
   }
+}
+
+function verticalGradient(topColor, bottomColor) {
+  return {
+    type: 'linear',
+    x: 0,
+    y: 0,
+    x2: 0,
+    y2: 1,
+    colorStops: [
+      { offset: 0, color: topColor },
+      { offset: 1, color: bottomColor }
+    ]
+  }
+}
+
+function fmtAxisDate(dateStr) {
+  return String(dateStr || '').replace(ISO_YEAR_PREFIX, '')
+}
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 const palette = computed(() => CHART_THEME[isDark.value ? 'dark' : 'light'])
@@ -153,14 +208,20 @@ const chartAxes = computed(() => {
       type: 'category',
       axisLine: { lineStyle: { color: p.axisLine } },
       axisTick: { show: false },
-      axisLabel: { color: p.axisLabel, fontSize: 10 }
+      axisLabel: {
+        color: p.axisLabel,
+        fontSize: 11,
+        margin: 10,
+        formatter: fmtAxisDate
+      }
     },
     yAxis: {
       type: 'value',
+      splitNumber: Y_AXIS_SPLIT_COUNT,
       splitLine: { lineStyle: { color: p.splitLine, type: 'dashed' } },
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: p.axisLabel, fontSize: 10 }
+      axisLabel: { color: p.axisLabel, fontSize: 11 }
     },
     grid: { left: 4, right: 8, top: 14, bottom: 4, containLabel: true },
     dataZoom: [{ type: 'inside', filterMode: 'weakFilter' }]
@@ -174,7 +235,8 @@ function baseTooltip(unit, formatter) {
     backgroundColor: p.tooltipBg,
     borderColor: p.tooltipBorder,
     borderWidth: 1,
-    padding: [6, 10],
+    padding: [8, 12],
+    extraCssText: `border-radius: 8px; box-shadow: ${p.tooltipShadow};`,
     textStyle: { color: p.tooltipText, fontSize: 12 },
     valueFormatter: v => `${formatter(Number(v) || 0)}${unit ? ' ' + unit : ''}`
   }
@@ -188,6 +250,7 @@ const reqChartOption = computed(() => {
   const axes = chartAxes.value
   return {
     ...axes,
+    animation: !prefersReducedMotion,
     animationDuration: 1000,
     animationDelay: 250,
     animationEasing: 'cubicOut',
@@ -227,53 +290,139 @@ const tokChartOption = computed(() => {
   const num = v => Math.max(0, Number(v) || 0)
   const p = palette.value
   const axes = chartAxes.value
+
+  const barMaxWidth =
+    trend.length <= BAR_WEEK_MAX_DAYS
+      ? BAR_WIDTH_WEEK
+      : trend.length <= BAR_DEFAULT_MAX_DAYS
+        ? BAR_WIDTH_DEFAULT
+        : BAR_WIDTH_DENSE
+
+  const rows = trend.map(d => {
+    const cached = num(d.cachedTokens)
+    const promptTotal = num(d.promptTokens)
+    const prompt = Math.max(0, promptTotal - cached)
+    const completion = num(d.completionTokens)
+    // 顶部圆角动态落在当天最高的非零层，避免输出为 0 时出现生硬直角
+    const topLayer = completion > 0 ? 'completion' : prompt > 0 ? 'prompt' : cached > 0 ? 'cached' : null
+    return { date: d.date, cached, prompt, completion, promptTotal, total: cached + prompt + completion, topLayer }
+  })
+
+  const withTopRadius = (value, isTop) =>
+    isTop ? { value, itemStyle: { borderRadius: BAR_TOP_RADIUS } } : value
+
   return {
     ...axes,
+    animation: !prefersReducedMotion,
     animationDuration: 800,
     animationDelay: 320,
     animationEasing: 'cubicOut',
-    grid: { left: 4, right: 8, top: 26, bottom: 4, containLabel: true },
-    xAxis: { ...axes.xAxis, data: trend.map(d => d.date) },
+    grid: { left: 4, right: 8, top: 32, bottom: 4, containLabel: true },
+    xAxis: { ...axes.xAxis, data: rows.map(r => r.date) },
     yAxis: {
       ...axes.yAxis,
       axisLabel: { ...axes.yAxis.axisLabel, formatter: v => fmtTok(v) }
     },
-    tooltip: baseTooltip('', v => fmtTok(v)),
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'shadow',
+        shadowStyle: { color: p.axisPointerShadow }
+      },
+      backgroundColor: p.tooltipBg,
+      borderColor: p.tooltipBorder,
+      borderWidth: 1,
+      padding: [10, 12],
+      extraCssText: `border-radius: 8px; box-shadow: ${p.tooltipShadow}; min-width: 176px;`,
+      textStyle: { color: p.tooltipText, fontSize: 12 },
+      formatter: params => {
+        const idx = params?.[0]?.dataIndex
+        const row = idx != null ? rows[idx] : null
+        if (!row) return ''
+
+        const items = [
+          { label: '输出', value: row.completion, color: p.completion },
+          { label: '输入', value: row.prompt, color: p.prompt },
+          { label: '缓存', value: row.cached, color: p.cached }
+        ]
+        const hitRate = row.promptTotal > 0 ? ((row.cached / row.promptTotal) * 100).toFixed(1) : null
+        const rowsHtml = items
+          .map(
+            item =>
+              `<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:4px;">` +
+              `<span style="display:inline-flex;align-items:center;gap:7px;color:${p.tooltipMuted};">` +
+              `<span style="width:7px;height:7px;border-radius:9999px;background:${item.color};display:inline-block;"></span>` +
+              `${escapeHtml(item.label)}` +
+              `</span>` +
+              `<span style="font-weight:600;font-variant-numeric:tabular-nums;color:${p.tooltipText};">${escapeHtml(fmtTok(item.value))}</span>` +
+              `</div>`
+          )
+          .join('')
+        const hitRateHtml =
+          hitRate !== null
+            ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:7px;padding-top:6px;border-top:1px solid ${p.tooltipDivider};font-size:11px;">` +
+              `<span style="color:${p.tooltipMuted};">缓存命中率</span>` +
+              `<span style="font-weight:600;font-variant-numeric:tabular-nums;color:${p.prompt};">${escapeHtml(hitRate)}%</span>` +
+              `</div>`
+            : ''
+
+        return (
+          `<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:6px;border-bottom:1px solid ${p.tooltipDivider};">` +
+          `<span style="font-weight:600;color:${p.tooltipText};">${escapeHtml(row.date)}</span>` +
+          `<span style="font-size:11px;font-variant-numeric:tabular-nums;color:${p.tooltipMuted};">合计 ${escapeHtml(fmtTok(row.total))}</span>` +
+          `</div>` +
+          `<div style="padding-top:2px;">${rowsHtml}</div>` +
+          hitRateHtml
+        )
+      }
+    },
     legend: {
       top: 0,
       right: 0,
-      itemWidth: 10,
+      icon: 'roundRect',
+      itemWidth: 8,
       itemHeight: 8,
-      itemGap: 12,
-      textStyle: { color: p.legend, fontSize: 10 }
+      itemGap: 14,
+      textStyle: { color: p.legend, fontSize: 11 },
+      data: [
+        { name: '缓存', itemStyle: { color: p.cached } },
+        { name: '输入', itemStyle: { color: p.prompt } },
+        { name: '输出', itemStyle: { color: p.completion } }
+      ]
     },
     series: [
       {
         name: '缓存',
         type: 'bar',
         stack: 'tok',
-        data: trend.map(d => num(d.cachedTokens)),
-        barMaxWidth: 26,
+        barMaxWidth,
+        barCategoryGap: '38%',
+        data: rows.map(r => withTopRadius(r.cached, r.topLayer === 'cached')),
         animationDelay: i => 320 + i * 40,
-        itemStyle: { color: p.cached }
+        itemStyle: { color: verticalGradient(p.cachedTop, p.cachedBottom) },
+        emphasis: { itemStyle: { opacity: 0.9 } }
       },
       {
         name: '输入',
         type: 'bar',
         stack: 'tok',
-        data: trend.map(d => num(d.promptTokens) - num(d.cachedTokens)),
-        barMaxWidth: 26,
+        barMaxWidth,
+        barCategoryGap: '38%',
+        data: rows.map(r => withTopRadius(r.prompt, r.topLayer === 'prompt')),
         animationDelay: i => 420 + i * 40,
-        itemStyle: { color: p.prompt }
+        itemStyle: { color: verticalGradient(p.promptTop, p.promptBottom) },
+        emphasis: { itemStyle: { opacity: 0.9 } }
       },
       {
         name: '输出',
         type: 'bar',
         stack: 'tok',
-        data: trend.map(d => num(d.completionTokens)),
-        barMaxWidth: 26,
+        barMaxWidth,
+        barCategoryGap: '38%',
+        data: rows.map(r => withTopRadius(r.completion, r.topLayer === 'completion')),
         animationDelay: i => 520 + i * 40,
-        itemStyle: { color: p.completion, borderRadius: [4, 4, 0, 0] }
+        itemStyle: { color: verticalGradient(p.completionTop, p.completionBottom) },
+        emphasis: { itemStyle: { opacity: 0.9 } }
       }
     ]
   }
