@@ -3,6 +3,8 @@ package com.llama.hub.responses;
 import com.llama.hub.filter.ApiKeyAuthFilter;
 import com.llama.hub.model.ApiKey;
 import com.llama.hub.service.CallRecorder;
+import com.llama.hub.service.UpstreamRouter;
+import com.llama.hub.service.UpstreamRouter.Upstream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -49,23 +51,18 @@ public class ResponsesProxyService {
     private final ObjectMapper objectMapper;
     private final CallRecorder callRecorder;
     private final ResponsesAdapter adapter;
-
-    @Value("${gateway.upstream:http://127.0.0.1:18082}")
-    private String upstream;
-
-    // 上游模型服务的 API Key；客户端带来的 Authorization 只用于网关鉴权，转发时换成这一把
-    @Value("${gateway.upstream-api-key:}")
-    private String upstreamApiKey;
+    private final UpstreamRouter upstreamRouter;
 
     @Value("${gateway.log.body-enabled:false}")
     private boolean bodyEnabled;
 
     public ResponsesProxyService(WebClient.Builder webClientBuilder, ObjectMapper objectMapper,
-                                 CallRecorder callRecorder, ResponsesAdapter adapter) {
+                                 CallRecorder callRecorder, ResponsesAdapter adapter, UpstreamRouter upstreamRouter) {
         this.webClient = webClientBuilder.build();
         this.objectMapper = objectMapper;
         this.callRecorder = callRecorder;
         this.adapter = adapter;
+        this.upstreamRouter = upstreamRouter;
     }
 
     public CompletableFuture<Void> handle(HttpServletRequest req, HttpServletResponse resp) {
@@ -93,8 +90,12 @@ public class ResponsesProxyService {
         AtomicReference<String> usageSourceRef = new AtomicReference<>(null);
         AtomicReference<String> responseBodyRef = new AtomicReference<>(null);
 
-        WebClient.RequestBodySpec bodySpec = webClient.post().uri(upstream + "/v1/chat/completions")
-                .headers(h -> h.putAll(copyRequestHeaders(req)));
+        Upstream upstream = upstreamRouter.resolve(model);
+        WebClient.RequestBodySpec bodySpec = webClient.post().uri(upstream.url() + "/v1/chat/completions")
+                .headers(headers -> {
+                    headers.putAll(copyRequestHeaders(req));
+                    upstream.authorize(headers);
+                });
 
         Mono<Void> responseMono = bodySpec.bodyValue(prepared.body)
                 .exchangeToMono(cr -> handleResponse(cr, resp, statusRef, errorRef, usageSourceRef, responseBodyRef,
@@ -320,9 +321,6 @@ public class ResponsesProxyService {
             while (values.hasMoreElements()) {
                 headers.add(name, values.nextElement());
             }
-        }
-        if (upstreamApiKey != null && !upstreamApiKey.isBlank()) {
-            headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + upstreamApiKey);
         }
         return headers;
     }

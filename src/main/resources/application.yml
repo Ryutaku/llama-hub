@@ -23,6 +23,11 @@ gateway:
   upstream: http://192.168.2.185:18082
   # 上游 Strata 服务的 API Key；非空时转发统一带 Authorization: Bearer，客户端凭据不透传
   upstream-api-key: sk-strata-be-PHxFWCdv7PkL17lrLIBd3VYoT0_vT7tr9841g4V8
+  model-routes:
+    - models: [qwen4, qwen4-35b-a3b-gsq-rco-iq3-xxs]
+      # 如果 185 仅在回环地址监听，请配置为网关可访问的转发地址。
+      upstream: ${GATEWAY_QWEN4_UPSTREAM:http://192.168.2.185:18085}
+      upstream-api-key: ${GATEWAY_QWEN4_API_KEY:${gateway.upstream-api-key:}}
   model:
     ssh-host: 192.168.2.185
     ssh-port: 22

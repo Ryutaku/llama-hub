@@ -2,6 +2,7 @@ package com.llama.hub.service;
 
 import lombok.extern.slf4j.Slf4j;
 import com.llama.hub.model.ApiKey;
+import com.llama.hub.service.UpstreamRouter.Upstream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -19,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Enumeration;
@@ -27,12 +30,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 @Service
 @Slf4j
 public class ProxyService {
 
+    private static final String MODELS_ENDPOINT = "/v1/models";
 
     // authorization 必须剥离：网关 API Key 只用于网关鉴权，不得透传给上游模型服务器
     private static final Set<String> HOP_HEADERS = new HashSet<>(Arrays.asList(
@@ -43,22 +48,17 @@ public class ProxyService {
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
     private final CallRecorder callRecorder;
-
-    @Value("${gateway.upstream:http://127.0.0.1:18082}")
-    private String upstream;
-
-    // 上游模型服务的 API Key；客户端带来的 Authorization 只用于网关鉴权，转发时换成这一把
-    @Value("${gateway.upstream-api-key:}")
-    private String upstreamApiKey;
+    private final UpstreamRouter upstreamRouter;
 
     @Value("${gateway.log.body-enabled:false}")
     private boolean bodyEnabled;
 
     public ProxyService(WebClient.Builder webClientBuilder, ObjectMapper objectMapper,
-                        CallRecorder callRecorder) {
+                        CallRecorder callRecorder, UpstreamRouter upstreamRouter) {
         this.webClient = webClientBuilder.build();
         this.objectMapper = objectMapper;
         this.callRecorder = callRecorder;
+        this.upstreamRouter = upstreamRouter;
     }
 
     public CompletableFuture<Void> proxy(HttpServletRequest req, HttpServletResponse resp) {
@@ -72,15 +72,18 @@ public class ProxyService {
             requestBody = injectStreamOptions(requestBody, endpoint);
         }
         String requestBodyStr = bodyEnabled ? truncate(new String(requestBody, StandardCharsets.UTF_8), 2000) : null;
-        String model = extractModel(requestBody);
-
         HttpMethod method;
         try {
             method = HttpMethod.valueOf(req.getMethod());
         } catch (IllegalArgumentException e) {
             method = HttpMethod.GET;
         }
-        String target = upstream + endpoint;
+        String model = extractModel(requestBody);
+        if (HttpMethod.GET.equals(method) && endpoint.startsWith(MODELS_ENDPOINT + "/")) {
+            model = endpoint.substring(MODELS_ENDPOINT.length() + 1);
+        }
+        Upstream upstream = upstreamRouter.resolve(model);
+        String requestedModel = model;
 
         AtomicReference<Integer> statusRef = new AtomicReference<>(502);
         AtomicReference<String> errorRef = new AtomicReference<>("upstream unreachable");
@@ -89,15 +92,17 @@ public class ProxyService {
         AtomicReference<Integer> anthropicInputTokensRef = new AtomicReference<>(null);
         AtomicReference<Integer> anthropicCachedTokensRef = new AtomicReference<>(null);
 
-        WebClient.RequestBodySpec bodySpec = webClient.method(method).uri(target)
-                .headers(h -> h.putAll(copyRequestHeaders(req)));
-
         Mono<Void> responseMono;
-        if (requestBody != null && requestBody.length > 0) {
-            responseMono = bodySpec.bodyValue(requestBody)
-                    .exchangeToMono(cr -> handleResponse(cr, resp, statusRef, errorRef, latestChunk, responseBodyRef, anthropicInputTokensRef, anthropicCachedTokensRef));
+        if (HttpMethod.GET.equals(method) && MODELS_ENDPOINT.equals(endpoint) && upstreamRouter.upstreams().size() > 1) {
+            responseMono = listModels(req, resp, statusRef, errorRef);
         } else {
-            responseMono = bodySpec
+            WebClient.RequestBodySpec bodySpec = webClient.method(method).uri(upstream.url() + endpoint)
+                    .headers(headers -> {
+                        headers.putAll(copyRequestHeaders(req));
+                        upstream.authorize(headers);
+                    });
+            WebClient.RequestHeadersSpec<?> requestSpec = requestBody.length == 0 ? bodySpec : bodySpec.bodyValue(requestBody);
+            responseMono = requestSpec
                     .exchangeToMono(cr -> handleResponse(cr, resp, statusRef, errorRef, latestChunk, responseBodyRef, anthropicInputTokensRef, anthropicCachedTokensRef));
         }
 
@@ -109,11 +114,61 @@ public class ProxyService {
                     }
                     statusRef.set(502);
                 }))
-                .doFinally(signal -> callRecorder.record(apiKey, requestId, endpoint, model, requestBodyStr,
+                .doFinally(signal -> callRecorder.record(apiKey, requestId, endpoint, requestedModel, requestBodyStr,
                         startedAt, statusRef.get(), errorRef.get(), latestChunk.get(), responseBodyRef.get()))
                 .then()
                 .toFuture();
     }
+
+    private Mono<Void> listModels(HttpServletRequest req, HttpServletResponse resp,
+                                  AtomicReference<Integer> statusRef, AtomicReference<String> errorRef) {
+        HttpHeaders requestHeaders = copyRequestHeaders(req);
+        return Flux.fromIterable(upstreamRouter.upstreams())
+                .flatMapSequential(upstream -> webClient.get().uri(upstream.url() + MODELS_ENDPOINT)
+                        .headers(headers -> {
+                            headers.putAll(requestHeaders);
+                            upstream.authorize(headers);
+                        })
+                        .retrieve()
+                        .bodyToMono(ObjectNode.class)
+                        .timeout(Duration.ofSeconds(3))
+                        .filter(body -> body.path("data").isArray())
+                        .map(body -> new ModelList(upstream, body))
+                        .onErrorResume(e -> {
+                            log.debug("Model list unavailable from {}: {}", upstream.url(), describeError(e));
+                            return Mono.empty();
+                        }))
+                .collectList()
+                .flatMap(lists -> {
+                    if (lists.isEmpty()) {
+                        return Mono.error(new IllegalStateException("no upstream model list available"));
+                    }
+                    ObjectNode merged = lists.getFirst().body().deepCopy();
+                    ArrayNode data = merged.putArray("data");
+                    Set<String> seen = new HashSet<>();
+                    for (ModelList list : lists) {
+                        for (JsonNode entry : list.body().path("data")) {
+                            String id = entry.path("id").asText(null);
+                            if (id != null && upstreamRouter.resolve(id).equals(list.upstream()) && seen.add(id)) {
+                                data.add(entry);
+                            }
+                        }
+                    }
+                    return Mono.fromRunnable(() -> {
+                        try {
+                            resp.setStatus(HttpServletResponse.SC_OK);
+                            resp.setContentType("application/json;charset=UTF-8");
+                            resp.getOutputStream().write(objectMapper.writeValueAsBytes(merged));
+                            statusRef.set(HttpServletResponse.SC_OK);
+                            errorRef.set(null);
+                        } catch (IOException e) {
+                            throw new java.io.UncheckedIOException(e);
+                        }
+                    });
+                });
+    }
+
+    private record ModelList(Upstream upstream, ObjectNode body) { }
 
     private Mono<Void> handleResponse(ClientResponse cr, HttpServletResponse resp,
                                       AtomicReference<Integer> statusRef, AtomicReference<String> errorRef,
@@ -229,9 +284,6 @@ public class ProxyService {
             while (values.hasMoreElements()) {
                 headers.add(name, values.nextElement());
             }
-        }
-        if (upstreamApiKey != null && !upstreamApiKey.isBlank()) {
-            headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + upstreamApiKey);
         }
         return headers;
     }
