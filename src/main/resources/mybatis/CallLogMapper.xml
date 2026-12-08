@@ -2,6 +2,22 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.llama.hub.mapper.CallLogMapper">
 
+    <select id="findMaxId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) FROM call_log
+    </select>
+
+    <select id="selectSyncBatch" resultType="com.llama.hub.model.CallLogSyncRow">
+        <![CDATA[
+        SELECT id, key_id, key_name, endpoint, model, prompt_tokens, completion_tokens,
+               total_tokens, cached_tokens, tokens_per_sec, started_at, duration_ms,
+               status_code, error_msg
+        FROM call_log
+        WHERE id > #{afterId} AND id <= #{untilId}
+        ORDER BY id ASC
+        LIMIT #{limit}
+        ]]>
+    </select>
+
     <sql id="allColumns">
         id, key_id, key_name, request_id, endpoint, model, prompt_tokens, completion_tokens,
         total_tokens, cached_tokens, cache_hit_rate, tokens_per_sec, started_at, duration_ms,

@@ -1,6 +1,7 @@
 package com.llama.hub.mapper;
 
 import com.llama.hub.model.CallLog;
+import com.llama.hub.model.CallLogSyncRow;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,6 +12,12 @@ import java.util.List;
 public interface CallLogMapper {
 
     void insert(CallLog callLog);
+
+    long findMaxId();
+
+    List<CallLogSyncRow> selectSyncBatch(@Param("afterId") long afterId,
+                                       @Param("untilId") long untilId,
+                                       @Param("limit") int limit);
 
     List<CallLog> selectList(@Param("keyId") Long keyId,
                              @Param("startAt") LocalDateTime startAt,
