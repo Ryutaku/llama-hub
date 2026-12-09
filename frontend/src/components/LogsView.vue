@@ -173,9 +173,9 @@ function toggle(row) {
     <div class="ui-card mb-4 mt-4 p-3">
       <div class="ui-toolbar">
         <div class="flex shrink-0 items-center gap-2">
-          <span class="whitespace-nowrap text-[12px] text-ink-muted">Key</span>
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">成员</span>
           <div class="w-48">
-            <select v-model="filterKey" class="ui-select" aria-label="按 API Key 过滤">
+            <select v-model="filterKey" class="ui-select" aria-label="按成员过滤">
               <option value="">全部</option>
               <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
             </select>
