@@ -172,8 +172,8 @@ function toggle(row) {
 
     <div class="ui-card mb-4 mt-4 p-3">
       <div class="ui-toolbar">
-        <div class="flex items-center gap-2">
-          <span class="text-[12px] text-ink-muted">Key</span>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">Key</span>
           <div class="w-48">
             <select v-model="filterKey" class="ui-select" aria-label="按 API Key 过滤">
               <option value="">全部</option>
@@ -181,8 +181,8 @@ function toggle(row) {
             </select>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[12px] text-ink-muted">模型</span>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">模型</span>
           <input
             v-model="filterModel"
             type="text"
@@ -191,15 +191,15 @@ function toggle(row) {
             aria-label="按模型名过滤"
           />
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[12px] text-ink-muted">开始</span>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">开始</span>
           <DatePicker v-model="startAt" />
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[12px] text-ink-muted">结束</span>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">结束</span>
           <DatePicker v-model="endAt" />
         </div>
-        <div class="ui-seg" role="group" aria-label="快捷日期范围">
+        <div class="ui-seg shrink-0" role="group" aria-label="快捷日期范围">
           <button
             v-for="r in QUICK_RANGES"
             :key="r.key"
@@ -209,7 +209,7 @@ function toggle(row) {
             @click="applyQuickRange(r.key)"
           >{{ r.label }}</button>
         </div>
-        <AppButton :loading="loading" @click="search">
+        <AppButton class="shrink-0" :loading="loading" @click="search">
           <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
           查询
         </AppButton>
