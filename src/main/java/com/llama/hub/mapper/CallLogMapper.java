@@ -20,10 +20,12 @@ public interface CallLogMapper {
                                        @Param("limit") int limit);
 
     List<CallLog> selectList(@Param("keyId") Long keyId,
+                             @Param("model") String model,
                              @Param("startAt") LocalDateTime startAt,
                              @Param("endAt") LocalDateTime endAt);
 
     long count(@Param("keyId") Long keyId,
+               @Param("model") String model,
                @Param("startAt") LocalDateTime startAt,
                @Param("endAt") LocalDateTime endAt);
 

@@ -199,6 +199,7 @@ public class AdminController {
 
     @GetMapping("/api/admin/logs")
     public PageResult<CallLog> logs(@RequestParam(required = false) Long keyId,
+                                    @RequestParam(required = false) String model,
                                     @RequestParam(required = false) String startAt,
                                     @RequestParam(required = false) String endAt,
                                     @RequestParam(defaultValue = "1") int page,
@@ -206,19 +207,21 @@ public class AdminController {
         int pageNum = Math.max(1, page);
         int pageSize = Math.min(100, Math.max(1, size));
         PageHelper.startPage(pageNum, pageSize);
-        List<CallLog> rows = callLogMapper.selectList(keyId, parseStart(startAt), parseEnd(endAt));
+        List<CallLog> rows = callLogMapper.selectList(keyId, trimToNull(model), parseStart(startAt), parseEnd(endAt));
         return new PageResult<>(rows, new PageInfo<>(rows).getTotal(), page, pageSize);
     }
 
     @GetMapping("/api/admin/logs/export")
     public ResponseEntity<byte[]> exportLogs(@RequestParam(required = false) Long keyId,
+                                             @RequestParam(required = false) String model,
                                              @RequestParam(required = false) String startAt,
                                              @RequestParam(required = false) String endAt) {
-        long count = callLogMapper.count(keyId, parseStart(startAt), parseEnd(endAt));
+        String modelFilter = trimToNull(model);
+        long count = callLogMapper.count(keyId, modelFilter, parseStart(startAt), parseEnd(endAt));
         if (count > EXPORT_LIMIT) {
             return ResponseEntity.badRequest().body(utf8Bom("记录超过 " + EXPORT_LIMIT + " 条，请缩小筛选范围"));
         }
-        List<CallLog> logs = callLogMapper.selectList(keyId, parseStart(startAt), parseEnd(endAt));
+        List<CallLog> logs = callLogMapper.selectList(keyId, modelFilter, parseStart(startAt), parseEnd(endAt));
 
         StringBuilder sb = new StringBuilder();
         sb.append("时间,Key名称,端点,模型,输入tokens,输出tokens,总tokens,缓存tokens,缓存命中率,生成速度(tokens/s),耗时(ms),状态码,错误信息\n");
@@ -263,6 +266,15 @@ public class AdminController {
     }
 
     // ---------- helpers ----------
+
+    /** 空串或纯空白视为未提供该过滤条件 */
+    private String trimToNull(String s) {
+        if (s == null) {
+            return null;
+        }
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
 
     /** 开始时间：兼容 "yyyy-MM-dd"（当日 00:00）与 ISO datetime */
     private LocalDateTime parseStart(String s) {

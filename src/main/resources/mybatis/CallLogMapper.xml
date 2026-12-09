@@ -40,6 +40,7 @@
         FROM call_log
         <where>
             <if test="keyId != null">AND key_id = #{keyId}</if>
+            <if test="model != null">AND model LIKE CONCAT('%', #{model}, '%')</if>
             <if test="startAt != null">AND started_at >= #{startAt}</if>
             <if test="endAt != null">AND started_at <![CDATA[<]]> #{endAt}</if>
         </where>
@@ -51,6 +52,7 @@
         FROM call_log
         <where>
             <if test="keyId != null">AND key_id = #{keyId}</if>
+            <if test="model != null">AND model LIKE CONCAT('%', #{model}, '%')</if>
             <if test="startAt != null">AND started_at >= #{startAt}</if>
             <if test="endAt != null">AND started_at <![CDATA[<]]> #{endAt}</if>
         </where>

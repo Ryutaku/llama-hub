@@ -48,6 +48,7 @@ const expanded = ref(null)
 const exporting = ref(false)
 
 const filterKey = ref('')
+const filterModel = ref('')
 const startAt = ref(today())
 const endAt = ref(today())
 
@@ -67,6 +68,7 @@ async function load() {
       page: page.value,
       size: size.value,
       keyId: filterKey.value,
+      model: filterModel.value,
       startAt: startAt.value,
       endAt: endAt.value
     })
@@ -111,6 +113,7 @@ async function doExport() {
   try {
     await api.exportLogs({
       keyId: filterKey.value,
+      model: filterModel.value,
       startAt: startAt.value,
       endAt: endAt.value
     })
@@ -177,6 +180,16 @@ function toggle(row) {
               <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
             </select>
           </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] text-ink-muted">模型</span>
+          <input
+            v-model="filterModel"
+            type="text"
+            class="ui-input w-48"
+            placeholder="模型名，模糊匹配"
+            aria-label="按模型名过滤"
+          />
         </div>
         <div class="flex items-center gap-2">
           <span class="text-[12px] text-ink-muted">开始</span>
