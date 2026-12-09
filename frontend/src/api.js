@@ -98,6 +98,7 @@ export const api = {
   deleteKey: (id) => request(`/api/admin/keys/${id}`, { method: 'DELETE' }),
   revealKey: (id) => request(`/api/admin/keys/${id}/reveal`, { method: 'POST' }),
   logs: (params) => request(`/api/admin/logs?${qs(params)}`),
+  logModels: () => request('/api/admin/logs/models'),
   exportLogs: (params) => downloadCsv(`/api/admin/logs/export?${qs(params)}`),
   auditLogs: (params) => request(`/api/admin/audit-logs?${qs(params)}`)
 }

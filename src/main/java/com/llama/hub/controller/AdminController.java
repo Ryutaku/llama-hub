@@ -197,6 +197,12 @@ public class AdminController {
 
     // ---------- call logs ----------
 
+    /** 日志里出现过的模型名列表，供前端筛选下拉 */
+    @GetMapping("/api/admin/logs/models")
+    public List<String> logModels() {
+        return callLogMapper.selectDistinctModels();
+    }
+
     @GetMapping("/api/admin/logs")
     public PageResult<CallLog> logs(@RequestParam(required = false) Long keyId,
                                     @RequestParam(required = false) String model,

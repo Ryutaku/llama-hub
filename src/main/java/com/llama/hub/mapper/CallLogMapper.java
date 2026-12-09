@@ -15,6 +15,9 @@ public interface CallLogMapper {
 
     long findMaxId();
 
+    /** 日志里出现过的模型名（去重、去空），供筛选下拉使用 */
+    List<String> selectDistinctModels();
+
     List<CallLogSyncRow> selectSyncBatch(@Param("afterId") long afterId,
                                        @Param("untilId") long untilId,
                                        @Param("limit") int limit);

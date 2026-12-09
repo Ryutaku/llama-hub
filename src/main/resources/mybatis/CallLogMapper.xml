@@ -6,6 +6,12 @@
         SELECT COALESCE(MAX(id), 0) FROM call_log
     </select>
 
+    <select id="selectDistinctModels" resultType="string">
+        SELECT DISTINCT model FROM call_log
+        WHERE model IS NOT NULL AND model != ''
+        ORDER BY model
+    </select>
+
     <select id="selectSyncBatch" resultType="com.llama.hub.model.CallLogSyncRow">
         <![CDATA[
         SELECT id, key_id, key_name, endpoint, model, prompt_tokens, completion_tokens,
@@ -40,7 +46,7 @@
         FROM call_log
         <where>
             <if test="keyId != null">AND key_id = #{keyId}</if>
-            <if test="model != null">AND model LIKE CONCAT('%', #{model}, '%')</if>
+            <if test="model != null">AND model = #{model}</if>
             <if test="startAt != null">AND started_at >= #{startAt}</if>
             <if test="endAt != null">AND started_at <![CDATA[<]]> #{endAt}</if>
         </where>
@@ -52,7 +58,7 @@
         FROM call_log
         <where>
             <if test="keyId != null">AND key_id = #{keyId}</if>
-            <if test="model != null">AND model LIKE CONCAT('%', #{model}, '%')</if>
+            <if test="model != null">AND model = #{model}</if>
             <if test="startAt != null">AND started_at >= #{startAt}</if>
             <if test="endAt != null">AND started_at <![CDATA[<]]> #{endAt}</if>
         </where>

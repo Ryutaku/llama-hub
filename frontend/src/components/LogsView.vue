@@ -38,6 +38,7 @@ function isoDaysAgo(n) {
 }
 
 const keys = ref([])
+const models = ref([])
 const logs = ref([])
 const total = ref(0)
 const page = ref(1)
@@ -89,9 +90,18 @@ async function loadKeys() {
   }
 }
 
+async function loadModels() {
+  try {
+    models.value = await api.logModels()
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 onMounted(() => {
   load()
   loadKeys()
+  loadModels()
 })
 
 function search() {
@@ -183,13 +193,12 @@ function toggle(row) {
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <span class="whitespace-nowrap text-[12px] text-ink-muted">模型</span>
-          <input
-            v-model="filterModel"
-            type="text"
-            class="ui-input w-48"
-            placeholder="模型名，模糊匹配"
-            aria-label="按模型名过滤"
-          />
+          <div class="w-48">
+            <select v-model="filterModel" class="ui-select" aria-label="按模型过滤">
+              <option value="">全部</option>
+              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
+            </select>
+          </div>
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <span class="whitespace-nowrap text-[12px] text-ink-muted">开始</span>
