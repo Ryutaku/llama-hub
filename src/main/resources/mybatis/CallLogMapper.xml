@@ -6,10 +6,13 @@
         SELECT COALESCE(MAX(id), 0) FROM call_log
     </select>
 
+    <!-- 下拉选项按用量（累计 tokens）倒序 -->
     <select id="selectDistinctModels" resultType="string">
-        SELECT DISTINCT model FROM call_log
+        SELECT model
+        FROM call_log
         WHERE model IS NOT NULL AND model != ''
-        ORDER BY model
+        GROUP BY model
+        ORDER BY SUM(total_tokens) DESC, model
     </select>
 
     <select id="selectSyncBatch" resultType="com.llama.hub.model.CallLogSyncRow">

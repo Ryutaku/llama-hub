@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -160,9 +161,12 @@ public class KeyService {
         return toInfo(key);
     }
 
+    /** 成员列表按累计 token 用量倒序，用量相同按创建时间倒序 */
     public List<KeyInfo> list() {
         return apiKeyMapper.findAll().stream()
-                .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+                .sorted(Comparator.comparingLong((ApiKey k) -> k.getTokensUsed() == null ? 0L : k.getTokensUsed())
+                        .reversed()
+                        .thenComparing(k -> k.getCreatedAt(), Comparator.reverseOrder()))
                 .map(this::toInfo)
                 .collect(Collectors.toList());
     }
