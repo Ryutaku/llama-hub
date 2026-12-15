@@ -59,6 +59,7 @@ const mobileNavOpen = ref(false)
 const upstream = ref({ up: false, latencyMs: null })
 
 const userMenuRef = ref(null)
+const toastEl = ref(null)
 let pollTimer = null
 let stopTheme = null
 
@@ -194,6 +195,30 @@ function onWindowResize() {
   }
 }
 
+watch(
+  [() => ui.showToast, () => ui.toastSeq],
+  ([visible]) => {
+    const el = toastEl.value
+    if (!el || typeof el.showPopover !== 'function') return
+    if (visible) {
+      try {
+        // 先关闭再开启，确保在模态 <dialog> 打开后也能提升至 Top Layer 栈顶
+        if (el.matches(':popover-open')) el.hidePopover()
+        el.showPopover()
+      } catch {
+        /* 忽略并发或卸载态异常 */
+      }
+    } else {
+      try {
+        if (el.matches(':popover-open')) el.hidePopover()
+      } catch {
+        /* 忽略已卸载状态 */
+      }
+    }
+  },
+  { flush: 'post' }
+)
+
 onMounted(() => {
   stopTheme = initTheme()
   checkAuth()
@@ -219,8 +244,15 @@ onUnmounted(() => {
 <template>
   <div class="min-h-screen bg-canvas text-ink">
     <!-- Toast -->
-    <div v-if="ui.showToast" class="fixed left-1/2 top-4 z-[90] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2">
-      <div class="ui-card toast-card toast-enter flex items-center gap-2 px-3.5 py-2 text-[13px]">
+    <div
+      v-if="ui.showToast"
+      ref="toastEl"
+      popover="manual"
+      role="status"
+      aria-live="polite"
+      class="toast-host"
+    >
+      <div :key="ui.toastSeq" class="ui-card toast-card toast-enter flex items-center gap-2 px-3.5 py-2 text-[13px]">
         <i
           :class="`fa-solid ${toastMeta.icon}`"
           class="shrink-0"
@@ -534,6 +566,22 @@ onUnmounted(() => {
 .menu-item.is-danger:hover {
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+.toast-host {
+  position: fixed;
+  inset: 1rem auto auto 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  height: fit-content;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+  z-index: 90;
 }
 
 .toast-card {

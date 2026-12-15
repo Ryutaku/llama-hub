@@ -10,13 +10,15 @@ const MS_PER_MINUTE = 60000
 export const ui = reactive({
   toastMsg: '',
   toastType: 'info',
-  showToast: false
+  showToast: false,
+  toastSeq: 0
 })
 
 export function toast(msg, type = 'info') {
   ui.toastMsg = msg
   ui.toastType = type
   ui.showToast = true
+  ui.toastSeq += 1
   clearTimeout(toast._timer)
   toast._timer = setTimeout(() => {
     ui.showToast = false

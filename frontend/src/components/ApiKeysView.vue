@@ -1,5 +1,5 @@
 ﻿<script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { api } from '../api'
 import { toast, fmtTok } from '../ui'
 import AppButton from './AppButton.vue'
@@ -15,7 +15,9 @@ const showCreate = ref(false)
 const showEdit = ref(false)
 const showPlain = ref(false)
 const plainKey = ref('')
+const plainKeyCopied = ref(false)
 const deleteTarget = ref(null)
+let copyFeedbackTimer = null
 
 const filterName = ref('')
 const statusFilter = ref('all')
@@ -31,6 +33,7 @@ const busy = ref(false)
 const editOriginal = ref({ name: '', tokenQuota: null, requestQuota: null })
 
 const DEFAULT_EXPIRY_NUMBER = 30
+const COPY_FEEDBACK_MS = 2000
 const QUOTA_WARN_PERCENT = 70
 const QUOTA_DANGER_PERCENT = 90
 const MS_PER_MINUTE = 60000
@@ -179,6 +182,7 @@ async function doCreate() {
     if (form.value.tokenQuota !== '') body.tokenQuota = Number(form.value.tokenQuota)
     if (form.value.requestQuota !== '') body.requestQuota = Number(form.value.requestQuota)
     const r = await api.createKey(body)
+    resetPlainCopyState()
     plainKey.value = r.key
     showCreate.value = false
     showPlain.value = true
@@ -259,33 +263,96 @@ async function confirmDelete() {
   }
 }
 
-function copyText(text) {
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(text).then(() => toast('已复制', 'success'), () => fallbackCopy(text))
-  } else {
-    fallbackCopy(text)
-  }
+function resetPlainCopyState() {
+  clearTimeout(copyFeedbackTimer)
+  copyFeedbackTimer = null
+  plainKeyCopied.value = false
 }
+
+function closePlainModal() {
+  showPlain.value = false
+  resetPlainCopyState()
+}
+
 function fallbackCopy(text) {
+  // 原生 <dialog>.showModal() 会把弹窗外 DOM 置为 inert，临时节点必须挂入当前打开的 dialog 内
+  const container =
+    document.activeElement?.closest?.('dialog[open]') ||
+    document.querySelector('dialog[open]') ||
+    document.body
+  const prevFocus = document.activeElement
   const ta = document.createElement('textarea')
   ta.value = text
-  document.body.appendChild(ta)
-  ta.select()
-  document.execCommand('copy')
-  ta.remove()
-  toast('已复制', 'success')
+  ta.setAttribute('readonly', '')
+  ta.style.position = 'fixed'
+  ta.style.top = '0'
+  ta.style.left = '0'
+  ta.style.width = '1px'
+  ta.style.height = '1px'
+  ta.style.padding = '0'
+  ta.style.border = '0'
+  ta.style.opacity = '0'
+  ta.style.pointerEvents = 'none'
+  container.appendChild(ta)
+  let ok = false
+  try {
+    ta.focus({ preventScroll: true })
+    ta.select()
+    ta.setSelectionRange(0, text.length)
+    ok = document.execCommand('copy')
+  } catch {
+    ok = false
+  } finally {
+    ta.remove()
+  }
+  if (prevFocus instanceof HTMLElement && prevFocus.isConnected) {
+    prevFocus.focus({ preventScroll: true })
+  }
+  return ok
+}
+
+async function copyText(text) {
+  let ok = false
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text)
+      ok = true
+    } catch {
+      ok = fallbackCopy(text)
+    }
+  } else {
+    ok = fallbackCopy(text)
+  }
+  if (ok) {
+    toast('已复制', 'success')
+  } else {
+    toast('复制失败，请手动选中复制', 'error')
+  }
+  return ok
+}
+
+async function copyPlainKey() {
+  const ok = await copyText(plainKey.value)
+  if (!ok) return
+  plainKeyCopied.value = true
+  clearTimeout(copyFeedbackTimer)
+  copyFeedbackTimer = setTimeout(() => {
+    plainKeyCopied.value = false
+    copyFeedbackTimer = null
+  }, COPY_FEEDBACK_MS)
 }
 
 async function doReveal(k) {
   try {
     const r = await api.revealKey(k.id)
-    copyText(r.key)
+    await copyText(r.key)
   } catch (e) {
     toast(e.message, 'error')
   }
 }
 
 onMounted(load)
+onBeforeUnmount(resetPlainCopyState)
 
 function pctText(cur, quota) {
   const used = fmtTok(cur || 0)
@@ -576,14 +643,17 @@ function barColor(bar) {
       title="Key 已创建"
       subtitle="请复制保存，之后可在列表点击“复制”再次查看明文"
       size="md"
-      @close="showPlain = false"
+      @close="closePlainModal"
     >
       <div class="ui-code-block">
         <code class="block break-all font-mono text-[13px] text-code-fg">{{ plainKey }}</code>
       </div>
       <template #footer>
-        <AppButton variant="secondary" @click="showPlain = false">关闭</AppButton>
-        <AppButton variant="success" @click="copyText(plainKey)">复制 Key</AppButton>
+        <AppButton variant="secondary" @click="closePlainModal">关闭</AppButton>
+        <AppButton variant="success" @click="copyPlainKey">
+          <i :class="plainKeyCopied ? 'fa-solid fa-check' : 'fa-solid fa-copy'" aria-hidden="true"></i>
+          {{ plainKeyCopied ? '已复制' : '复制 Key' }}
+        </AppButton>
       </template>
     </AppModal>
 
