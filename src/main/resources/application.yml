@@ -28,6 +28,11 @@ gateway:
       # 如果 185 仅在回环地址监听，请配置为网关可访问的转发地址。
       upstream: ${GATEWAY_QWEN4_UPSTREAM:http://192.168.2.185:18085}
       upstream-api-key: ${GATEWAY_QWEN4_API_KEY:${gateway.upstream-api-key:}}
+    - models: [glimmer]
+      # 185 上 llama.cpp 起的 llama-glimmer.service（Muse-Glimmer-1.5-30B，GPU1，0.0.0.0:18086）
+      # 该实例的 API Key 在 185 /etc/llama-cpp/glimmer.env 的 LLAMA_API_KEY
+      upstream: http://192.168.2.185:18086
+      upstream-api-key: 99ed988bda2594a0f4228e86ee9863b4df4856f1f055f35d
   model:
     ssh-host: 192.168.2.185
     ssh-port: 22
@@ -35,7 +40,7 @@ gateway:
     ssh-timeout-seconds: 15
     api-port: 18082
     base-dir: /home/llama-cpp
-    server-binary: /home/llama-cpp/llama.cpp/build-cuda/bin/llama-server
+    server-binary: /home/llama-cpp/llama.cpp/build-cuda13/bin/llama-server
     model-path: /home/hf/ukisai/Swift-Qwen3.8-27B-GGUF/Swift-Qwen3.8-27B-Q4_K_M.gguf
     mmproj-path: /home/hf/ukisai/Swift-Qwen3.8-27B-GGUF/mmproj-Swift-Qwen3.8-27B-F16.gguf
     probe-interval-ms: 5000
