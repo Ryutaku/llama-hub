@@ -663,10 +663,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-:deep(.ui-dialog-body) {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-subtle) 48%, transparent), transparent 28%);
-}
-
 .route-overview {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);

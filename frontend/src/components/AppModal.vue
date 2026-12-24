@@ -179,7 +179,9 @@ function onPointerUp(event) {
 }
 
 .ui-dialog::backdrop {
-  background: rgb(15 23 42 / 0.22);
+  background:
+    radial-gradient(900px 520px at 15% 0%, rgb(37 99 235 / 0.12), transparent 65%),
+    rgb(15 23 42 / 0.2);
   backdrop-filter: blur(14px) saturate(125%);
   -webkit-backdrop-filter: blur(14px) saturate(125%);
 }
@@ -190,12 +192,15 @@ function onPointerUp(event) {
   width: 100%;
   max-height: calc(100dvh - 3rem);
   overflow: hidden;
-  background: var(--surface-glass);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  border: 1px solid color-mix(in srgb, var(--border-default) 82%, white);
+  background: var(--surface-modal);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--border-default));
   border-radius: 18px;
-  box-shadow: 0 30px 80px -28px rgba(15, 23, 42, 0.34), 0 10px 28px rgba(15, 23, 42, 0.08), var(--surface-edge);
+  box-shadow:
+    0 30px 80px -30px color-mix(in srgb, var(--accent) 26%, rgba(15, 23, 42, 0.38)),
+    0 10px 28px rgba(15, 23, 42, 0.08),
+    var(--surface-edge);
   animation: ui-dialog-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -205,7 +210,7 @@ function onPointerUp(event) {
   justify-content: space-between;
   gap: 12px;
   padding: 20px 22px 16px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 12%, var(--border-subtle));
 }
 
 .ui-dialog-title {
@@ -256,8 +261,12 @@ function onPointerUp(event) {
   justify-content: flex-end;
   gap: 8px;
   padding: 14px 22px;
-  border-top: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--surface-glass) 68%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--accent) 12%, var(--border-subtle));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-soft) 48%, transparent),
+    color-mix(in srgb, var(--accent-soft) 28%, transparent)
+  );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }

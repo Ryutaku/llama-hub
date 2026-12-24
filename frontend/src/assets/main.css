@@ -29,6 +29,10 @@
   --canvas-tint-light:
     radial-gradient(1100px 600px at 12% -8%, rgba(37, 99, 235, 0.09), transparent 62%),
     radial-gradient(980px 580px at 96% 0%, rgba(14, 165, 233, 0.08), transparent 60%);
+  --surface-modal-light:
+    radial-gradient(520px 280px at 6% -10%, rgba(37, 99, 235, 0.16), transparent 66%),
+    radial-gradient(480px 260px at 96% 0%, rgba(14, 165, 233, 0.13), transparent 62%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.97) 0%, rgba(238, 246, 255, 0.95) 52%, rgba(228, 240, 255, 0.96) 100%);
   --border-default-light: rgba(119, 147, 185, 0.21);
   --border-subtle-light: rgba(119, 147, 185, 0.14);
   --border-strong-light: rgba(15, 23, 42, 0.18);
@@ -85,6 +89,10 @@
     radial-gradient(960px 520px at 8% -12%, rgba(56, 189, 248, 0.14), transparent 62%),
     radial-gradient(880px 520px at 96% -8%, rgba(99, 102, 241, 0.11), transparent 58%),
     radial-gradient(760px 500px at 66% 110%, rgba(14, 165, 233, 0.08), transparent 66%);
+  --surface-modal-dark:
+    radial-gradient(520px 280px at 6% -10%, rgba(56, 189, 248, 0.18), transparent 66%),
+    radial-gradient(480px 260px at 96% 0%, rgba(99, 102, 241, 0.16), transparent 62%),
+    linear-gradient(155deg, rgba(17, 24, 36, 0.96) 0%, rgba(12, 20, 32, 0.95) 52%, rgba(10, 17, 28, 0.96) 100%);
   --border-default-dark: rgba(148, 163, 184, 0.14);
   --border-subtle-dark: rgba(148, 163, 184, 0.09);
   --border-strong-dark: rgba(148, 163, 184, 0.28);
@@ -168,6 +176,7 @@
   --shadow-card-hover: var(--shadow-card-hover-light);
   --shadow-pop: var(--shadow-pop-light);
   --canvas-tint: var(--canvas-tint-light);
+  --surface-modal: var(--surface-modal-light);
   --row-default-bg: var(--row-default-bg-light);
   --row-default-bar: var(--row-default-bar-light);
   --rank-1-bg: var(--rank-1-bg-light);
@@ -224,6 +233,7 @@
     --shadow-card-hover: var(--shadow-card-hover-dark);
     --shadow-pop: var(--shadow-pop-dark);
     --canvas-tint: var(--canvas-tint-dark);
+    --surface-modal: var(--surface-modal-dark);
     --row-default-bg: var(--row-default-bg-dark);
     --row-default-bar: var(--row-default-bar-dark);
     --rank-1-bg: var(--rank-1-bg-dark);
@@ -281,6 +291,7 @@
   --shadow-card-hover: var(--shadow-card-hover-dark);
   --shadow-pop: var(--shadow-pop-dark);
   --canvas-tint: var(--canvas-tint-dark);
+  --surface-modal: var(--surface-modal-dark);
   --row-default-bg: var(--row-default-bg-dark);
   --row-default-bar: var(--row-default-bar-dark);
   --rank-1-bg: var(--rank-1-bg-dark);
@@ -336,6 +347,7 @@
   --shadow-card-hover: var(--shadow-card-hover-light);
   --shadow-pop: var(--shadow-pop-light);
   --canvas-tint: var(--canvas-tint-light);
+  --surface-modal: var(--surface-modal-light);
   --row-default-bg: var(--row-default-bg-light);
   --row-default-bar: var(--row-default-bar-light);
   --rank-1-bg: var(--rank-1-bg-light);
