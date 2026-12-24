@@ -17,6 +17,9 @@ const open = ref(false)
 const trigger = ref(null)
 const listRef = ref(null)
 const activeIndex = ref(-1)
+const placement = ref('down')
+const popoverStyle = ref({})
+const popoverTarget = ref('body')
 
 const selectedIndex = computed(() =>
   props.options.findIndex((o) => String(o.value) === String(props.modelValue))
@@ -48,6 +51,7 @@ function openList() {
   activeSelect = close
   const base = selectedIndex.value >= 0 ? selectedIndex.value : firstEnabledIndex()
   activeIndex.value = base
+  nextTick(updatePlacement)
 }
 
 function toggle() {
@@ -127,7 +131,9 @@ function onTriggerKeydown(e) {
 }
 
 function onDocMousedown(e) {
-  if (open.value && root.value && !root.value.contains(e.target)) {
+  const insideTrigger = root.value && root.value.contains(e.target)
+  const insidePopover = listRef.value && listRef.value.contains(e.target)
+  if (open.value && !insideTrigger && !insidePopover) {
     close()
   }
 }
@@ -143,19 +149,42 @@ function onHide() {
   close()
 }
 
+function updatePlacement() {
+  if (!open.value || !trigger.value || !listRef.value) return
+  const triggerRect = trigger.value.getBoundingClientRect()
+  const listHeight = Math.min(listRef.value.scrollHeight, 264) + 12
+  const spaceBelow = window.innerHeight - triggerRect.bottom - 12
+  const spaceAbove = triggerRect.top - 12
+  placement.value = spaceBelow < listHeight && spaceAbove > spaceBelow ? 'up' : 'down'
+  const availableHeight = Math.max(96, placement.value === 'up' ? spaceAbove - 6 : spaceBelow - 6)
+  popoverStyle.value = {
+    left: `${Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8))}px`,
+    minWidth: `${triggerRect.width}px`,
+    maxHeight: `${Math.min(264, availableHeight)}px`,
+    ...(placement.value === 'up'
+      ? { bottom: `${window.innerHeight - triggerRect.top + 6}px` }
+      : { top: `${triggerRect.bottom + 6}px` })
+  }
+}
+
 function onWindowScroll(e) {
   // 监听了捕获阶段的 scroll，因此下拉列表自身滚动时也会触发这里。
   // 只有滚动组件外部的页面容器才需要收起下拉。
-  if (root.value && root.value.contains(e.target)) return
+  if ((root.value && root.value.contains(e.target)) || (listRef.value && listRef.value.contains(e.target))) return
   close()
 }
 
 // 打开时把当前项滚动到可见区域
 watch(open, (v) => {
-  if (v) nextTick(scrollActiveIntoView)
+  if (v) nextTick(() => {
+    updatePlacement()
+    scrollActiveIntoView()
+  })
 })
 
 onMounted(() => {
+  const dialog = root.value && root.value.closest('dialog')
+  if (dialog) popoverTarget.value = dialog
   document.addEventListener('mousedown', onDocMousedown)
   document.addEventListener('keydown', onDocKeydown)
   window.addEventListener('resize', onHide)
@@ -196,36 +225,38 @@ const listId = 'app-select-list-' + Math.random().toString(36).slice(2, 9)
       ></i>
     </button>
 
-    <div
-      v-if="open"
-      :id="listId"
-      ref="listRef"
-      class="as-popover"
-      role="listbox"
-      :aria-label="ariaLabel"
-      tabindex="-1"
-    >
-      <button
-        v-for="(opt, i) in options"
-        :key="opt.value"
-        type="button"
-        class="as-option"
-        :class="{
-          'as-selected': i === selectedIndex,
-          'as-active': i === activeIndex,
-          'as-disabled': opt.disabled
-        }"
-        :data-active="i === activeIndex ? 'true' : undefined"
-        role="option"
-        :aria-selected="i === selectedIndex ? 'true' : 'false'"
-        :disabled="opt.disabled"
-        @click="choose(i)"
-        @mouseenter="activeIndex = i"
+    <Teleport v-if="open" :to="popoverTarget">
+      <div
+        :id="listId"
+        ref="listRef"
+        class="as-popover"
+        :style="popoverStyle"
+        role="listbox"
+        :aria-label="ariaLabel"
+        tabindex="-1"
       >
-        <span class="as-opt-label">{{ opt.label }}</span>
-        <i v-if="i === selectedIndex" class="fa-solid fa-check as-check" aria-hidden="true"></i>
-      </button>
-    </div>
+        <button
+          v-for="(opt, i) in options"
+          :key="opt.value"
+          type="button"
+          class="as-option"
+          :class="{
+            'as-selected': i === selectedIndex,
+            'as-active': i === activeIndex,
+            'as-disabled': opt.disabled
+          }"
+          :data-active="i === activeIndex ? 'true' : undefined"
+          role="option"
+          :aria-selected="i === selectedIndex ? 'true' : 'false'"
+          :disabled="opt.disabled"
+          @click="choose(i)"
+          @mouseenter="activeIndex = i"
+        >
+          <span class="as-opt-label">{{ opt.label }}</span>
+          <i v-if="i === selectedIndex" class="fa-solid fa-check as-check" aria-hidden="true"></i>
+        </button>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -266,11 +297,9 @@ const listId = 'app-select-list-' + Math.random().toString(36).slice(2, 9)
 }
 
 .as-popover {
-  position: absolute;
+  position: fixed;
   z-index: 2000;
-  left: 0;
-  top: calc(100% + 6px);
-  min-width: 100%;
+  box-sizing: border-box;
   width: max-content;
   max-width: 340px;
   max-height: 264px;

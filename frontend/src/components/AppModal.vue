@@ -179,9 +179,9 @@ function onPointerUp(event) {
 }
 
 .ui-dialog::backdrop {
-  background: rgb(26 39 59 / 0.34);
-  backdrop-filter: blur(10px) saturate(115%);
-  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  background: rgb(15 23 42 / 0.22);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
 }
 
 .ui-dialog-panel {
@@ -190,12 +190,12 @@ function onPointerUp(event) {
   width: 100%;
   max-height: calc(100dvh - 3rem);
   overflow: hidden;
-  background: var(--surface-glass-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border-default);
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid color-mix(in srgb, var(--border-default) 82%, white);
   border-radius: 18px;
-  box-shadow: 0 28px 72px -30px rgba(15, 23, 42, 0.38), 0 8px 24px rgba(15, 23, 42, 0.1), var(--surface-edge);
+  box-shadow: 0 30px 80px -28px rgba(15, 23, 42, 0.34), 0 10px 28px rgba(15, 23, 42, 0.08), var(--surface-edge);
   animation: ui-dialog-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -257,6 +257,8 @@ function onPointerUp(event) {
   gap: 8px;
   padding: 14px 22px;
   border-top: 1px solid var(--border-subtle);
-  background: var(--bg-subtle);
+  background: color-mix(in srgb, var(--surface-glass) 68%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 </style>
