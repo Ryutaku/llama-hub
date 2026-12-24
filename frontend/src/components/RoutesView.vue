@@ -1,9 +1,10 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { api } from '../api'
 import { toast } from '../ui'
 import AppButton from './AppButton.vue'
 import AppModal from './AppModal.vue'
+import AppSelect from './AppSelect.vue'
 import PageHeader from './PageHeader.vue'
 import StatusBadge from './StatusBadge.vue'
 
@@ -22,9 +23,10 @@ const testingIds = ref([])
 const testingDefault = ref(false)
 let statusTimer = null
 
-const EMPTY_FORM = { id: null, models: '', upstream: '', apiKey: '', keyMode: 'keep', remark: '' }
+const CUSTOM_UPSTREAM = '__custom__'
+const EMPTY_FORM = { id: null, models: '', upstream: '', upstreamChoice: CUSTOM_UPSTREAM, customUpstream: '', apiKey: '', keyMode: 'keep', remark: '' }
 const form = ref({ ...EMPTY_FORM })
-const defaultForm = ref({ upstream: '', keyMode: 'keep', apiKey: '' })
+const defaultForm = ref({ upstream: '', upstreamChoice: CUSTOM_UPSTREAM, customUpstream: '', keyMode: 'keep', apiKey: '' })
 
 const STATUS_POLL_MS = 30000
 
@@ -33,6 +35,31 @@ const KEY_MODES = [
   { value: 'set', label: '设置新 Key' },
   { value: 'clear', label: '清除' }
 ]
+
+const upstreamOptions = computed(() => {
+  const urls = statuses.value.map(s => s.url).filter(Boolean)
+  const current = [meta.value.defaultUpstream, ...routes.value.map(r => r.upstream)]
+  return [...new Set([...urls, ...current].filter(Boolean))].map(url => ({ value: url, label: url }))
+})
+
+const upstreamChoiceOptions = computed(() => [
+  ...upstreamOptions.value,
+  { value: CUSTOM_UPSTREAM, label: '自定义上游地址…' }
+])
+
+const healthyCount = computed(() => statuses.value.filter(s => s.up).length)
+
+function isKnownUpstream(url) {
+  return upstreamOptions.value.some(option => option.value === url)
+}
+
+function choiceFor(url) {
+  return isKnownUpstream(url) ? url : CUSTOM_UPSTREAM
+}
+
+function selectedUpstream(choice, custom) {
+  return choice === CUSTOM_UPSTREAM ? String(custom || '').trim() : String(choice || '').trim()
+}
 
 function splitModels(text) {
   return String(text || '')
@@ -88,12 +115,19 @@ function openCreate() {
 }
 
 function openDefaultEdit() {
-  defaultForm.value = { upstream: meta.value.defaultUpstream || '', keyMode: 'keep', apiKey: '' }
+  const upstream = meta.value.defaultUpstream || ''
+  defaultForm.value = {
+    upstream,
+    upstreamChoice: choiceFor(upstream),
+    customUpstream: isKnownUpstream(upstream) ? '' : upstream,
+    keyMode: 'keep',
+    apiKey: ''
+  }
   showDefaultEdit.value = true
 }
 
 async function doDefaultEdit() {
-  const upstream = defaultForm.value.upstream.trim()
+  const upstream = selectedUpstream(defaultForm.value.upstreamChoice, defaultForm.value.customUpstream)
   if (!upstream) {
     toast('默认上游地址不能为空', 'error')
     return
@@ -119,10 +153,13 @@ async function doDefaultEdit() {
 }
 
 function openEdit(r) {
+  const upstream = r.upstream || ''
   form.value = {
     id: r.id,
     models: (r.models || []).join(', '),
-    upstream: r.upstream,
+    upstream,
+    upstreamChoice: choiceFor(upstream),
+    customUpstream: isKnownUpstream(upstream) ? '' : upstream,
     apiKey: '',
     keyMode: 'keep',
     remark: r.remark || ''
@@ -137,7 +174,8 @@ function validateForm() {
     toast('请至少填写一个模型名', 'error')
     return null
   }
-  if (!form.value.upstream.trim()) {
+  form.value.upstream = selectedUpstream(form.value.upstreamChoice, form.value.customUpstream)
+  if (!form.value.upstream) {
     toast('上游地址不能为空', 'error')
     return null
   }
@@ -257,7 +295,7 @@ onBeforeUnmount(() => {
   <div>
     <PageHeader
       title="路由管理"
-      description="模型到上游的转发规则，保存后即时生效，无需重启网关"
+      description="把模型请求送到正确的推理服务，保存后立即生效"
       :badge="routes.length"
     >
       <template #actions>
@@ -273,27 +311,48 @@ onBeforeUnmount(() => {
       <span>{{ error }}</span>
     </p>
 
-    <!-- 上游连通状态摘要（紧凑自适应网格） -->
-    <div class="ui-card mb-4 mt-4 p-4 sm:p-5">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="ui-icon-well h-7 w-7 bg-accent-soft text-accent">
-            <i class="fa-solid fa-heart-pulse text-[11px]" aria-hidden="true"></i>
-          </span>
+    <section class="route-overview mb-4 mt-4">
+      <div class="route-default-panel">
+        <div class="flex items-start justify-between gap-4">
           <div>
-            <h2 class="text-[13.5px] font-semibold leading-tight text-ink">上游连通状态</h2>
-            <p class="text-[11px] text-ink-muted">每 30 秒自动探测 /health（不通时回落 /v1/models）</p>
+            <div class="route-eyebrow"><i class="fa-solid fa-route" aria-hidden="true"></i>默认转发</div>
+            <h2 class="mt-2 text-[20px] font-semibold tracking-[-0.03em] text-ink">默认上游</h2>
+            <p class="mt-1 max-w-[520px] text-[12px] leading-5 text-ink-secondary">没有命中模型路由的请求都会来到这里。它是网关的最后一跳，建议优先选择当前在线的上游。</p>
+          </div>
+          <StatusBadge :tone="statusOf(meta.defaultUpstream)?.up ? 'success' : 'danger'" :dot="true">
+            {{ statusOf(meta.defaultUpstream)?.up ? '在线' : '不可达' }}
+          </StatusBadge>
+        </div>
+        <div class="mt-5 flex flex-wrap items-end justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-[11px] text-ink-muted">当前地址</div>
+            <div class="mt-1 truncate font-mono text-[14px] font-semibold text-ink">{{ meta.defaultUpstream || '尚未配置' }}</div>
+            <div class="mt-1 text-[11px] text-ink-muted">{{ meta.defaultApiKeyMasked ? `Key ${meta.defaultApiKeyMasked}` : '未配置上游 Key' }}</div>
+          </div>
+          <div class="flex shrink-0 gap-2">
+            <AppButton variant="secondary" size="sm" :disabled="testingDefault" @click="doTestDefault">
+              <i :class="testingDefault ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-plug'" aria-hidden="true"></i>
+              {{ testingDefault ? '探测中' : '测试连接' }}
+            </AppButton>
+            <AppButton variant="primary" size="sm" @click="openDefaultEdit">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i>更换上游
+            </AppButton>
           </div>
         </div>
-        <AppButton variant="secondary" size="sm" title="编辑默认上游地址与 Key" @click="openDefaultEdit">
-          <i class="fa-solid fa-pen" aria-hidden="true"></i>编辑默认上游
-        </AppButton>
       </div>
-      <div class="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+      <div class="route-health-panel">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="route-eyebrow"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>上游池</div>
+            <div class="mt-1 text-[13px] font-semibold text-ink">{{ healthyCount }} / {{ statuses.length }} 个上游在线</div>
+          </div>
+          <span class="text-[11px] text-ink-muted">每 30 秒探测</span>
+        </div>
+        <div class="mt-4 grid gap-2">
         <div
           v-for="s in statuses"
           :key="s.url"
-          class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors"
+          class="route-health-item"
           :class="s.up ? 'border-line bg-surface/60' : 'border-danger-line bg-danger-soft'"
           :title="statusTitle(s)"
         >
@@ -309,13 +368,19 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
+        </div>
+        <div v-if="!loading && statuses.length === 0" class="py-5 text-center text-[12px] text-ink-muted">暂无上游实例</div>
       </div>
-      <div v-if="!loading && statuses.length === 0" class="py-5 text-center text-[13px] text-ink-muted">
-        暂无上游实例
-      </div>
-    </div>
+    </section>
 
     <!-- 路由表 -->
+    <div class="route-list-heading">
+      <div>
+        <h2 class="text-[16px] font-semibold tracking-[-0.02em] text-ink">模型路由</h2>
+        <p class="mt-1 text-[12px] text-ink-muted">命中模型名后，优先使用指定上游；没有命中的请求回到默认上游。</p>
+      </div>
+      <span class="route-count">{{ routes.length }} 条自定义规则</span>
+    </div>
     <div class="ui-table-wrap" tabindex="0" role="region" aria-label="模型路由列表">
       <table class="ui-table min-w-[1080px]">
         <thead>
@@ -351,7 +416,7 @@ onBeforeUnmount(() => {
             <td>
               <span class="ui-code-pill">{{ meta.defaultApiKeyMasked || '无' }}</span>
             </td>
-            <td class="text-[12px] text-ink-muted">默认上游（兜底）</td>
+            <td class="text-[12px] text-ink-muted">默认上游</td>
             <td class="text-[12px] tnum text-ink-muted">{{ fmtTime(meta.defaultUpdatedAt) }}</td>
             <td>
               <div class="flex items-center justify-end gap-1">
@@ -448,7 +513,14 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <label class="mb-1 block text-[12px] text-ink-muted">上游地址</label>
-          <input v-model="form.upstream" type="text" class="ui-input" placeholder="如：http://192.168.2.185:18086" />
+          <AppSelect v-model="form.upstreamChoice" :options="upstreamChoiceOptions" aria-label="选择上游" />
+          <input
+            v-if="form.upstreamChoice === CUSTOM_UPSTREAM"
+            v-model="form.customUpstream"
+            type="url"
+            class="ui-input mt-2"
+            placeholder="输入完整地址，如：http://192.168.2.185:18086"
+          />
         </div>
         <div>
           <label class="mb-1 block text-[12px] text-ink-muted">上游 Key（可选，转发时替换为 Bearer 鉴权）</label>
@@ -480,7 +552,14 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <label class="mb-1 block text-[12px] text-ink-muted">上游地址</label>
-          <input v-model="form.upstream" type="text" class="ui-input" placeholder="如：http://192.168.2.185:18086" />
+          <AppSelect v-model="form.upstreamChoice" :options="upstreamChoiceOptions" aria-label="选择上游" />
+          <input
+            v-if="form.upstreamChoice === CUSTOM_UPSTREAM"
+            v-model="form.customUpstream"
+            type="url"
+            class="ui-input mt-2"
+            placeholder="输入完整地址，如：http://192.168.2.185:18086"
+          />
         </div>
         <div>
           <div class="mb-1 flex items-baseline justify-between gap-2">
@@ -526,7 +605,14 @@ onBeforeUnmount(() => {
       <div class="space-y-3">
         <div>
           <label class="mb-1 block text-[12px] text-ink-muted">上游地址</label>
-          <input v-model="defaultForm.upstream" type="text" class="ui-input" placeholder="如：http://192.168.2.185:18082" />
+          <AppSelect v-model="defaultForm.upstreamChoice" :options="upstreamChoiceOptions" aria-label="选择默认上游" />
+          <input
+            v-if="defaultForm.upstreamChoice === CUSTOM_UPSTREAM"
+            v-model="defaultForm.customUpstream"
+            type="url"
+            class="ui-input mt-2"
+            placeholder="输入完整地址，如：http://192.168.2.185:18082"
+          />
         </div>
         <div>
           <label class="mb-1 block text-[12px] text-ink-muted">上游 Key</label>
@@ -577,6 +663,93 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+:deep(.ui-dialog-body) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-subtle) 48%, transparent), transparent 28%);
+}
+
+.route-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  gap: 12px;
+}
+
+.route-default-panel,
+.route-health-panel {
+  min-width: 0;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-glass-strong);
+  box-shadow: var(--shadow-card), var(--surface-edge);
+}
+
+.route-default-panel {
+  padding: 22px 24px;
+  background:
+    radial-gradient(420px 180px at 100% 0%, var(--accent-soft), transparent 72%),
+    var(--surface-glass-strong);
+}
+
+.route-health-panel {
+  padding: 18px;
+}
+
+.route-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.route-health-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
+.route-list-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 22px 2px 10px;
+}
+
+.route-count {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 11px;
+  background: var(--bg-subtle);
+}
+
+@media (max-width: 900px) {
+  .route-overview {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .route-default-panel {
+    padding: 18px;
+  }
+
+  .route-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
 :deep(th.text-right) {
   text-align: right;
 }
