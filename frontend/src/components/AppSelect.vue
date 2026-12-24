@@ -143,6 +143,13 @@ function onHide() {
   close()
 }
 
+function onWindowScroll(e) {
+  // 监听了捕获阶段的 scroll，因此下拉列表自身滚动时也会触发这里。
+  // 只有滚动组件外部的页面容器才需要收起下拉。
+  if (root.value && root.value.contains(e.target)) return
+  close()
+}
+
 // 打开时把当前项滚动到可见区域
 watch(open, (v) => {
   if (v) nextTick(scrollActiveIntoView)
@@ -152,7 +159,7 @@ onMounted(() => {
   document.addEventListener('mousedown', onDocMousedown)
   document.addEventListener('keydown', onDocKeydown)
   window.addEventListener('resize', onHide)
-  window.addEventListener('scroll', onHide, true)
+  window.addEventListener('scroll', onWindowScroll, true)
 })
 
 onUnmounted(() => {
@@ -160,7 +167,7 @@ onUnmounted(() => {
   document.removeEventListener('mousedown', onDocMousedown)
   document.removeEventListener('keydown', onDocKeydown)
   window.removeEventListener('resize', onHide)
-  window.removeEventListener('scroll', onHide, true)
+  window.removeEventListener('scroll', onWindowScroll, true)
 })
 
 const listId = 'app-select-list-' + Math.random().toString(36).slice(2, 9)
