@@ -179,9 +179,9 @@ function onPointerUp(event) {
 }
 
 .ui-dialog::backdrop {
-  background: rgb(8 9 12 / 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgb(6 10 16 / 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .ui-dialog-panel {
@@ -194,9 +194,9 @@ function onPointerUp(event) {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--shadow-pop), var(--surface-edge);
-  animation: ui-dialog-in 0.16s ease-out;
+  animation: ui-dialog-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ui-dialog-header {
@@ -204,21 +204,21 @@ function onPointerUp(event) {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 16px 12px;
+  padding: 18px 20px 14px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .ui-dialog-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
 .ui-dialog-subtitle {
-  margin: 3px 0 0;
-  font-size: 12px;
+  margin: 4px 0 0;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -227,11 +227,11 @@ function onPointerUp(event) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-muted);
   font-size: 13px;
@@ -244,7 +244,7 @@ function onPointerUp(event) {
 }
 
 .ui-dialog-body {
-  padding: 16px;
+  padding: 18px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -255,7 +255,7 @@ function onPointerUp(event) {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 13px 20px;
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
 }

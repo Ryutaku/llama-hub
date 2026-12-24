@@ -59,6 +59,13 @@ const ACTIONS = {
   KEY_UPDATE: { label: '更新 Key', tone: 'info' },
   KEY_DELETE: { label: '删除 Key', tone: 'danger' },
   KEY_REVEAL: { label: '查看 Key', tone: 'info' },
+  KEY_RECOVER: { label: '恢复 Key', tone: 'warning' },
+  ROUTE_CREATE: { label: '新增路由', tone: 'info' },
+  ROUTE_UPDATE: { label: '更新路由', tone: 'warning' },
+  ROUTE_DELETE: { label: '删除路由', tone: 'danger' },
+  ROUTE_TEST: { label: '测试路由', tone: 'neutral' },
+  DEFAULT_UPSTREAM_UPDATE: { label: '更新默认上游', tone: 'warning' },
+  DEFAULT_UPSTREAM_TEST: { label: '测试默认上游', tone: 'neutral' },
   CONFIG_CHANGE: { label: '配置变更', tone: 'warning' },
   MODEL_START: { label: '启动模型', tone: 'success' },
   MODEL_STOP: { label: '停止模型', tone: 'warning' },
@@ -144,10 +151,10 @@ function actionInfo(a) {
       </div>
     </div>
 
-    <p
-      v-if="error"
-      class="mb-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
-    >{{ error }}</p>
+    <p v-if="error" class="ui-error-banner mb-3" role="alert">
+      <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
 
     <div class="ui-table-wrap" tabindex="0" role="region" aria-label="审计日志表格">
       <table class="ui-table min-w-[760px]">
@@ -169,7 +176,7 @@ function actionInfo(a) {
             <td class="whitespace-nowrap text-[12px] tnum text-ink-muted">{{ fmtTime(l.createdAt) }}</td>
             <td class="text-[12px]">{{ l.username }}</td>
             <td>
-              <StatusBadge :tone="actionInfo(l.action).tone">{{ actionInfo(l.action).label }}</StatusBadge>
+              <StatusBadge :tone="actionInfo(l.action).tone" :dot="true">{{ actionInfo(l.action).label }}</StatusBadge>
             </td>
             <td class="text-[12px] text-ink-muted">{{ l.target || '—' }}</td>
             <td class="break-all text-[12px] text-ink-muted">{{ l.detail || '—' }}</td>

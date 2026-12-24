@@ -225,10 +225,10 @@ function toggle(row) {
       </div>
     </div>
 
-    <p
-      v-if="error"
-      class="mb-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
-    >{{ error }}</p>
+    <p v-if="error" class="ui-error-banner mb-3" role="alert">
+      <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
 
     <div class="ui-table-wrap" tabindex="0" role="region" aria-label="调用日志表格">
       <table class="ui-table min-w-[1180px]">
@@ -255,27 +255,30 @@ function toggle(row) {
           <template v-for="l in logs" :key="l.id">
             <tr class="cursor-pointer" @click="toggle(l)">
               <td class="whitespace-nowrap text-[12px] tnum text-ink-muted">{{ fmtTime(l.startedAt) }}</td>
-              <td class="text-[12px]">{{ l.keyName }}</td>
+              <td class="text-[12.5px] font-medium text-ink">{{ l.keyName }}</td>
               <td class="font-mono text-[12px] text-ink-muted">{{ l.endpoint }}</td>
-              <td class="whitespace-nowrap font-mono text-[12px]">{{ l.model || '—' }}</td>
-              <td class="text-right text-[12px] tnum">{{ fmtTok(l.totalTokens) }}</td>
-              <td class="text-right text-[12px] tnum">{{ fmtTok(l.promptTokens) }}</td>
-              <td class="text-right text-[12px] tnum">{{ fmtTok(l.completionTokens) }}</td>
-              <td class="text-right text-[12px] tnum">{{ fmtTok(l.cachedTokens) }}</td>
-              <td class="text-right text-[12px] tnum">{{ fmtHit(l.cacheHitRate) }}</td>
-              <td class="text-right text-[12px] tnum">{{ fmtRate(l.tokensPerSec) }}</td>
-              <td class="text-right text-[12px] tnum">{{ fmtDurationSec(l.durationMs) }}</td>
+              <td class="whitespace-nowrap">
+                <span v-if="l.model" class="ui-code-pill">{{ l.model }}</span>
+                <span v-else class="text-ink-muted">—</span>
+              </td>
+              <td class="text-right text-[12px] font-semibold tnum text-ink">{{ fmtTok(l.totalTokens) }}</td>
+              <td class="text-right text-[12px] tnum text-ink-secondary">{{ fmtTok(l.promptTokens) }}</td>
+              <td class="text-right text-[12px] tnum text-ink-secondary">{{ fmtTok(l.completionTokens) }}</td>
+              <td class="text-right text-[12px] tnum text-ink-secondary">{{ fmtTok(l.cachedTokens) }}</td>
+              <td class="text-right text-[12px] tnum text-accent font-medium">{{ fmtHit(l.cacheHitRate) }}</td>
+              <td class="text-right text-[12px] tnum text-ink-secondary">{{ fmtRate(l.tokensPerSec) }}</td>
+              <td class="text-right text-[12px] tnum text-ink-secondary">{{ fmtDurationSec(l.durationMs) }}</td>
               <td class="text-right">
-                <StatusBadge :tone="statusTone(l.statusCode)">{{ l.statusCode ?? '—' }}</StatusBadge>
+                <StatusBadge :tone="statusTone(l.statusCode)" :dot="true">{{ l.statusCode ?? '—' }}</StatusBadge>
               </td>
             </tr>
             <tr v-if="expanded === l.id">
               <td colspan="12" class="bg-subtle">
-                <div class="space-y-2">
-                  <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-[12px]">
-                    <span class="text-ink-muted">模型：<span class="font-mono text-ink">{{ l.model || '—' }}</span></span>
-                    <span class="text-ink-muted">端点：<span class="font-mono text-ink">{{ l.endpoint }}</span></span>
-                    <span class="text-ink-muted">耗时：<span class="tnum text-ink">{{ fmtDurationSec(l.durationMs) }}</span></span>
+                <div class="space-y-3 py-1">
+                  <div class="flex flex-wrap items-center gap-2 text-[12px]">
+                    <span class="ui-code-pill">模型：{{ l.model || '—' }}</span>
+                    <span class="ui-code-pill">端点：{{ l.endpoint }}</span>
+                    <span class="ui-code-pill">耗时：{{ fmtDurationSec(l.durationMs) }}</span>
                   </div>
 
                   <div

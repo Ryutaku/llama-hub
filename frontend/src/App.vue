@@ -285,51 +285,63 @@ onUnmounted(() => {
         :style="sidebarVars"
         aria-label="主导航"
       >
-        <div class="brand-row flex h-[52px] shrink-0 items-center gap-2.5 border-b border-line-subtle px-3.5">
-          <BrandLogo :size="28" />
+        <div class="brand-row flex h-[56px] shrink-0 items-center gap-2.5 border-b border-line-subtle px-4">
+          <BrandLogo :size="30" />
           <div class="sb-label min-w-0">
-            <div class="text-[13px] font-semibold leading-tight tracking-tight">llama-hub</div>
-            <div class="mt-0.5 text-[10px] leading-tight text-ink-muted">Gateway Console</div>
+            <div class="text-[14px] font-semibold leading-tight tracking-[-0.02em] text-ink">llama-hub</div>
+            <div class="mt-0.5 text-[10.5px] font-medium leading-tight text-ink-muted">API Gateway Console</div>
           </div>
         </div>
 
-        <nav class="flex-1 overflow-y-auto px-2 py-3">
-          <div v-for="group in NAV_GROUPS" :key="group.key" class="mb-4 last:mb-0">
-            <div class="sb-label px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+        <nav class="flex-1 overflow-y-auto px-2.5 py-4">
+          <div v-for="group in NAV_GROUPS" :key="group.key" class="mb-5 last:mb-0">
+            <div class="sb-label px-2.5 pb-1.5 text-[11px] font-medium tracking-[0.02em] text-ink-muted">
               {{ group.label }}
             </div>
-            <button
-              v-for="item in group.items"
-              :key="item.key"
-              type="button"
-              class="sb-item"
-              :class="{ 'is-active': tab === item.key }"
-              :title="item.label"
-              :aria-current="tab === item.key ? 'page' : undefined"
-              @click="go(item.key)"
-            >
-              <i :class="item.icon" class="sb-icon" aria-hidden="true"></i>
-              <span class="sb-label truncate">{{ item.label }}</span>
-            </button>
+            <div class="space-y-0.5">
+              <button
+                v-for="item in group.items"
+                :key="item.key"
+                type="button"
+                class="sb-item"
+                :class="{ 'is-active': tab === item.key }"
+                :title="item.label"
+                :aria-current="tab === item.key ? 'page' : undefined"
+                @click="go(item.key)"
+              >
+                <i :class="item.icon" class="sb-icon" aria-hidden="true"></i>
+                <span class="sb-label truncate">{{ item.label }}</span>
+              </button>
+            </div>
           </div>
         </nav>
 
-        <div class="shrink-0 border-t border-line-subtle p-2">
-          <div class="upstream-card" :title="upstreamTitle">
-            <span class="dot" :class="upstream.up ? 'is-up' : 'is-down'" aria-hidden="true"></span>
+        <div class="shrink-0 border-t border-line-subtle p-2.5">
+          <button
+            type="button"
+            class="upstream-card"
+            :title="`${upstreamTitle}（点击查看路由）`"
+            @click="go('routes')"
+          >
+            <span class="ui-dot" :class="upstream.up ? 'is-up' : 'is-down'" aria-hidden="true"></span>
             <span class="sb-label min-w-0 flex-1 text-left">
-              <span class="block text-[12px] font-medium leading-tight" :class="upstream.up ? 'text-success' : 'text-danger'">
-                {{ upstream.up ? '上游正常' : '上游不可达' }}
+              <span class="flex items-center justify-between gap-2">
+                <span class="text-[12px] font-semibold leading-tight" :class="upstream.up ? 'text-success' : 'text-danger'">
+                  {{ upstream.up ? '上游正常' : '上游不可达' }}
+                </span>
+                <span class="rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-muted tnum">
+                  {{ upstream.latencyMs == null ? '—' : `${upstream.latencyMs}ms` }}
+                </span>
               </span>
-              <span class="mt-0.5 block text-[11px] leading-tight text-ink-muted tnum">{{ upstreamLatencyText }}</span>
+              <span class="mt-1 block truncate text-[10.5px] leading-tight text-ink-muted">默认上游 · 点击管理路由</span>
             </span>
-          </div>
+          </button>
         </div>
       </aside>
 
       <!-- 右侧主区域 -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="app-header sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-line px-3 sm:px-4">
+        <header class="app-header sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2.5 border-b border-line px-3.5 sm:px-5">
           <button
             type="button"
             class="topbar-btn inline-flex lg:hidden"
@@ -348,13 +360,28 @@ onUnmounted(() => {
             <i :class="sidebarCollapsed ? 'fa-solid fa-angles-right' : 'fa-solid fa-angles-left'" aria-hidden="true"></i>
           </button>
 
+          <div class="h-4 w-px bg-line-subtle hidden sm:block" aria-hidden="true"></div>
+
           <div class="flex min-w-0 items-center gap-1.5 text-[13px]">
             <span class="hidden truncate text-ink-muted sm:inline">{{ currentGroupLabel }}</span>
-            <span class="hidden text-ink-muted sm:inline">/</span>
-            <span class="truncate font-medium text-ink">{{ currentItem.label }}</span>
+            <i class="fa-solid fa-chevron-right hidden text-[9px] text-ink-muted/70 sm:inline" aria-hidden="true"></i>
+            <span class="truncate font-semibold text-ink">{{ currentItem.label }}</span>
           </div>
 
-          <div class="ml-auto flex items-center gap-1">
+          <div class="ml-auto flex items-center gap-1.5">
+            <!-- 移动端/窄屏顶部状态胶囊 -->
+            <button
+              type="button"
+              class="upstream-pill inline-flex lg:hidden"
+              :title="upstreamTitle"
+              @click="go('routes')"
+            >
+              <span class="ui-dot" :class="upstream.up ? 'is-up' : 'is-down'" aria-hidden="true"></span>
+              <span class="text-[11px] font-medium tnum" :class="upstream.up ? 'text-success' : 'text-danger'">
+                {{ upstream.up ? upstreamLatencyText : '离线' }}
+              </span>
+            </button>
+
             <button
               type="button"
               class="topbar-btn inline-flex"
@@ -368,21 +395,24 @@ onUnmounted(() => {
             <div ref="userMenuRef" class="relative">
               <button
                 type="button"
-                class="topbar-btn inline-flex"
+                class="topbar-btn topbar-user inline-flex"
                 aria-haspopup="menu"
                 :aria-expanded="showUserMenu ? 'true' : 'false'"
                 @click="showUserMenu = !showUserMenu"
               >
                 <span class="avatar" aria-hidden="true">{{ userInitial }}</span>
-                <span class="hidden max-w-[120px] truncate text-[13px] text-ink-secondary sm:inline">{{ username }}</span>
+                <span class="hidden max-w-[120px] truncate text-[13px] font-medium text-ink-secondary sm:inline">{{ username }}</span>
                 <i class="fa-solid fa-chevron-down hidden text-[9px] text-ink-muted sm:inline" aria-hidden="true"></i>
               </button>
 
               <div
                 v-if="showUserMenu"
-                class="ui-card user-menu absolute right-0 top-[calc(100%+6px)] z-50 w-44 p-1"
+                class="ui-card user-menu absolute right-0 top-[calc(100%+8px)] z-50 w-44 p-1.5"
                 role="menu"
               >
+                <div class="px-2.5 py-1.5 text-[11px] text-ink-muted border-b border-line-subtle mb-1">
+                  当前管理员：<span class="font-semibold text-ink">{{ username }}</span>
+                </div>
                 <button
                   type="button"
                   class="menu-item"
@@ -408,7 +438,7 @@ onUnmounted(() => {
         </header>
 
         <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6">
-          <div class="max-w-[1440px] mx-auto">
+          <div :key="tab" class="page-enter max-w-[1440px] mx-auto">
             <DashboardView
               v-if="tab === 'dashboard'"
               :upstream="upstream"
@@ -442,14 +472,15 @@ onUnmounted(() => {
 }
 
 .sb-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   width: 100%;
-  height: 34px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
   color: var(--text-secondary);
   font-size: 13px;
@@ -458,16 +489,26 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
-.sb-item:hover {
+.sb-item:hover:not(.is-active) {
   background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .sb-item.is-active {
-  background: linear-gradient(90deg, var(--accent-soft), transparent 88%);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
+}
+
+.sb-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
 }
 
 .sb-icon {
@@ -475,59 +516,65 @@ onUnmounted(() => {
   flex: 0 0 auto;
   text-align: center;
   font-size: 13px;
+  opacity: 0.85;
 }
 
 .sb-item.is-active .sb-icon {
   color: var(--accent);
+  opacity: 1;
 }
 
 .upstream-card {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: 11px;
   background: var(--surface-glass-strong);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  box-shadow: var(--surface-edge);
   text-align: left;
+  cursor: pointer;
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 auto;
+.upstream-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.upstream-pill {
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
   border-radius: 9999px;
-}
-
-.dot.is-up {
-  background: var(--success);
-  box-shadow: 0 0 0 3px var(--success-bg);
-}
-
-.dot.is-down {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px var(--danger-bg);
+  background: var(--surface-glass);
+  cursor: pointer;
 }
 
 .topbar-btn {
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 32px;
-  min-width: 32px;
-  padding: 0 8px;
+  gap: 7px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 9px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
+.topbar-user {
+  padding: 0 10px 0 6px;
+}
+
 .app-header {
-  background: var(--surface-glass-strong);
+  background: var(--bg-header);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 }
@@ -541,15 +588,15 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--border-default);
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+  color: #ffffff;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.16);
 }
 
 .menu-item {

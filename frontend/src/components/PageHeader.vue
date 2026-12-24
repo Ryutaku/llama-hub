@@ -7,13 +7,13 @@ defineProps({
 </script>
 
 <template>
-  <div class="flex flex-wrap items-start justify-between gap-3">
+  <div class="flex flex-wrap items-end justify-between gap-3 pb-1">
     <div class="min-w-0">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="text-lg font-semibold tracking-tight text-ink">{{ title }}</h1>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-[20px] font-semibold leading-tight tracking-[-0.02em] text-ink">{{ title }}</h1>
         <span
           v-if="badge !== '' && badge !== null && badge !== undefined"
-          class="inline-flex items-center rounded-full border border-line bg-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary tnum"
+          class="inline-flex h-5 items-center rounded-full border border-line bg-surface/80 px-2 text-[11px] font-semibold text-ink-secondary tnum shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]"
         >{{ badge }}</span>
       </div>
       <p v-if="description" class="mt-1 text-[13px] leading-5 text-ink-muted">{{ description }}</p>

@@ -297,13 +297,13 @@ onBeforeUnmount(() => {
   background: var(--surface-glass);
   border: 1px solid var(--border-default);
   border-radius: 10px;
-  box-shadow: var(--surface-edge);
+  box-shadow: var(--shadow-card), var(--surface-edge);
 }
 
 .page-item {
-  height: 32px;
-  min-width: 32px;
-  padding: 0 8px;
+  height: 33px;
+  min-width: 33px;
+  padding: 0 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

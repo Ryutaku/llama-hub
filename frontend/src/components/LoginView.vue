@@ -17,7 +17,7 @@ const GATEWAY_CHAIN = [
   },
   {
     role: 'llama-hub',
-    title: '认证 · 限额 · 观测',
+    title: '认证 / 限额 / 路由',
     icon: 'fa-solid fa-bolt-lightning',
     highlight: true
   },
@@ -29,6 +29,7 @@ const GATEWAY_CHAIN = [
 ]
 
 const CAPABILITIES = [
+  { label: '多上游动态路由', icon: 'fa-solid fa-diagram-project' },
   { label: 'API Key 与配额管控', icon: 'fa-solid fa-key' },
   { label: 'SSE 实时流式透传', icon: 'fa-solid fa-wave-square' },
   { label: 'Token 与缓存命中观测', icon: 'fa-solid fa-chart-line' }
@@ -60,46 +61,48 @@ async function submit() {
 </script>
 
 <template>
-  <div class="grid min-h-screen text-ink lg:grid-cols-[1.15fr_0.85fr]">
-    <!-- 左侧品牌与架构展示区 -->
-    <aside class="hero-stage relative hidden flex-col justify-between overflow-hidden border-r border-line px-10 py-10 text-[#f3f4f6] lg:flex xl:px-14 xl:py-12">
+  <div class="grid min-h-screen text-ink lg:grid-cols-[1.12fr_0.88fr]">
+    <!-- 左侧品牌与架构展示区（深青玉石墨光学舞台） -->
+    <aside class="hero-stage relative hidden flex-col justify-between overflow-hidden border-r border-line px-10 py-10 text-[#f1f5f9] lg:flex xl:px-14 xl:py-12">
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-dots" aria-hidden="true"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
 
       <!-- 顶部品牌 -->
       <div class="relative z-10 flex items-center gap-3">
         <BrandLogo :size="36" />
         <span class="font-mono text-[16px] font-semibold tracking-tight text-white">llama-hub</span>
-        <span class="rounded-md border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium tracking-[0.14em] text-[#a1a8b8]">
-          API GATEWAY
+        <span class="rounded-full border border-[#5eead4]/25 bg-[#14b8a6]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#99f6e4]">
+          API Gateway
         </span>
       </div>
 
       <!-- 中部主视觉与架构卡片 -->
       <div class="relative z-10 my-auto max-w-[540px] py-10">
-        <h1 class="text-[34px] font-semibold leading-[1.2] tracking-tight text-white xl:text-[40px]">
+        <h1 class="text-[34px] font-semibold leading-[1.22] tracking-[-0.025em] text-white xl:text-[42px]">
           统一、可观测的<br />本地大模型 API 网关
         </h1>
-        <p class="mt-4 text-[15px] leading-7 text-[#a1a8b8]">
-          兼容 OpenAI Chat 与 Responses 协议，集中管理团队 API Key、配额限流与实时调用观测。
+        <p class="mt-4 text-[15px] leading-7 text-[#94a3b8]">
+          兼容 OpenAI Chat 与 Responses 协议，集中调度多上游推理实例、管控团队 API Key 配额与实时调用观测。
         </p>
 
         <!-- 架构链路卡片 -->
-        <div class="hero-arch-card mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <div class="mb-4 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.08em] text-[#788092]">
-            <span>Gateway Request Pipeline</span>
-            <span class="font-mono text-[#60a5fa]">HTTP / SSE</span>
+        <div class="hero-arch-card mt-9 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <div class="mb-4 flex items-center justify-between text-[11px] font-medium text-[#94a3b8]">
+            <span>请求转发链路</span>
+            <span class="rounded-full border border-[#2dd4bf]/25 bg-[#14b8a6]/12 px-2 py-0.5 font-mono text-[10.5px] text-[#5eead4]">
+              HTTP / SSE
+            </span>
           </div>
 
           <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2">
             <template v-for="(node, idx) in GATEWAY_CHAIN" :key="node.role">
               <div
-                class="rounded-xl border px-3 py-3 transition-colors"
+                class="rounded-xl border px-3 py-3.5 transition-colors"
                 :class="node.highlight
-                  ? 'border-[#60a5fa]/40 bg-[#60a5fa]/10'
-                  : 'border-white/10 bg-[#131722]/90'"
+                  ? 'border-[#2dd4bf]/45 bg-[#14b8a6]/14 shadow-[0_0_24px_-8px_rgba(45,212,191,0.45)]'
+                  : 'border-white/10 bg-[#0b1318]/80'"
               >
-                <div class="flex items-center gap-1.5 text-[11px] font-medium" :class="node.highlight ? 'text-[#93c5fd]' : 'text-[#a1a8b8]'">
+                <div class="flex items-center gap-1.5 text-[11px] font-medium" :class="node.highlight ? 'text-[#5eead4]' : 'text-[#94a3b8]'">
                   <i :class="node.icon" class="text-[10px]" aria-hidden="true"></i>
                   <span class="truncate">{{ node.role }}</span>
                 </div>
@@ -107,7 +110,7 @@ async function submit() {
               </div>
               <i
                 v-if="idx < GATEWAY_CHAIN.length - 1"
-                class="fa-solid fa-arrow-right text-[11px] text-[#5c6475]"
+                class="fa-solid fa-chevron-right text-[10px] text-[#5eead4]/60"
                 aria-hidden="true"
               ></i>
             </template>
@@ -117,9 +120,9 @@ async function submit() {
             <span
               v-for="cap in CAPABILITIES"
               :key="cap.label"
-              class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-[#d1d5db]"
+              class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.045] px-3 py-1 text-[12px] text-[#e2e8f0]"
             >
-              <i :class="cap.icon" class="text-[10px] text-[#60a5fa]" aria-hidden="true"></i>
+              <i :class="cap.icon" class="text-[10px] text-[#2dd4bf]" aria-hidden="true"></i>
               {{ cap.label }}
             </span>
           </div>
@@ -127,12 +130,16 @@ async function submit() {
       </div>
 
       <!-- 底部协议注脚 -->
-      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#788092]">
-        <span class="font-mono">OpenAI Compatible · /v1/chat/completions · /v1/responses</span>
+      <div class="relative z-10 flex flex-wrap items-center gap-3 text-[12px] text-[#64748b]">
+        <span class="font-mono text-[#94a3b8]">OpenAI Compatible</span>
+        <span class="h-1 w-1 rounded-full bg-[#2dd4bf]/60" aria-hidden="true"></span>
+        <span class="font-mono">/v1/chat/completions</span>
+        <span class="h-1 w-1 rounded-full bg-[#2dd4bf]/60" aria-hidden="true"></span>
+        <span class="font-mono">/v1/responses</span>
       </div>
     </aside>
 
-    <!-- 右侧舒展登录工作区 -->
+    <!-- 右侧登录工作区 -->
     <section class="login-stage relative flex min-h-screen flex-col justify-between px-6 py-8 sm:px-12">
       <!-- 顶部栏 -->
       <div class="flex items-center justify-between gap-3">
@@ -153,11 +160,14 @@ async function submit() {
         </button>
       </div>
 
-      <!-- 居中表单容器 -->
-      <div class="ui-card mx-auto my-auto w-full max-w-[420px] px-6 py-8 sm:px-8">
-        <div>
-          <h2 class="text-[26px] font-semibold tracking-tight text-ink">登录控制台</h2>
-          <p class="mt-1.5 text-[14px] text-ink-muted">请输入管理员账号和密码以继续</p>
+      <!-- 居中表单卡片 -->
+      <div class="login-card ui-card mx-auto my-auto w-full max-w-[420px] px-7 py-9 sm:px-9">
+        <div class="mb-1 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent lg:hidden">
+          <i class="fa-solid fa-shield-halved text-[15px]" aria-hidden="true"></i>
+        </div>
+        <div class="mt-2 lg:mt-0">
+          <h2 class="text-[26px] font-semibold tracking-[-0.025em] text-ink">登录控制台</h2>
+          <p class="mt-1.5 text-[14px] text-ink-muted">输入管理员账号和密码进入网关控制台</p>
         </div>
 
         <form class="mt-8 space-y-5" @submit.prevent="submit">
@@ -218,9 +228,9 @@ async function submit() {
           >{{ loading ? '登录中…' : '登 录' }}</AppButton>
         </form>
 
-        <p class="mt-7 flex items-center justify-center gap-1.5 text-[12px] text-ink-muted">
-          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-          <span>所有管理操作均记录审计日志</span>
+        <p class="mt-7 flex items-center justify-center gap-1.5 border-t border-line-subtle pt-5 text-[12px] text-ink-muted">
+          <i class="fa-solid fa-shield-halved text-accent" aria-hidden="true"></i>
+          <span>所有管理端敏感操作均写入审计日志</span>
         </p>
       </div>
 
@@ -233,12 +243,28 @@ async function submit() {
 <style scoped>
 .login-stage {
   background:
-    radial-gradient(720px 420px at 88% 6%, var(--accent-soft), transparent 62%),
-    radial-gradient(560px 360px at 8% 96%, rgba(14, 165, 233, 0.06), transparent 60%);
+    radial-gradient(720px 440px at 90% 8%, var(--accent-soft), transparent 62%),
+    radial-gradient(560px 380px at 8% 95%, var(--accent-secondary-soft), transparent 60%);
+}
+
+.login-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: var(--shadow-pop), var(--surface-edge);
+}
+
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+  opacity: 0.85;
 }
 
 .hero-stage {
-  background-color: #0d1017;
+  background: linear-gradient(155deg, #0b161b 0%, #091318 48%, #0c1220 100%);
 }
 
 .hero-glow {
@@ -246,31 +272,34 @@ async function submit() {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(640px 420px at 18% 12%, rgba(59, 130, 246, 0.16), transparent 65%),
-    radial-gradient(520px 360px at 85% 88%, rgba(37, 99, 235, 0.1), transparent 65%);
+    radial-gradient(660px 440px at 14% 12%, rgba(20, 184, 166, 0.2), transparent 64%),
+    radial-gradient(520px 380px at 88% 84%, rgba(99, 102, 241, 0.14), transparent 64%);
 }
 
-.hero-dots {
+.hero-grid {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.2) 70%, transparent);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.2) 70%, transparent);
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at 32% 40%, rgba(0, 0, 0, 0.72), transparent 76%);
+  -webkit-mask-image: radial-gradient(ellipse at 32% 40%, rgba(0, 0, 0, 0.72), transparent 76%);
 }
 
 .hero-arch-card {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 54px -24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .theme-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  height: 33px;
+  padding: 0 13px;
   border: 1px solid var(--border-default);
   border-radius: 9999px;
   background: var(--surface-glass-strong);
@@ -330,7 +359,7 @@ async function submit() {
   width: 30px;
   height: 30px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: var(--text-muted);
   font-size: 13px;

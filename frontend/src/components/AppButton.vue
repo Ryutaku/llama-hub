@@ -23,7 +23,7 @@ const VARIANTS = {
   accent: 'btn-sheen bg-accent text-accent-contrast border border-transparent hover:bg-accent-hover',
   success: 'bg-success-soft text-success border border-success-line hover:border-success',
   secondary:
-    'bg-glass text-ink border border-line shadow-sm hover:bg-hover hover:border-line-strong',
+    'bg-glass text-ink border border-line shadow-[0_1px_2px_rgb(15_23_42/0.04)] hover:bg-hover hover:border-line-strong',
   ghost:
     'bg-transparent text-ink-secondary border border-transparent hover:bg-hover hover:text-ink',
   danger: 'bg-danger-soft text-danger border border-danger-line hover:border-danger',
@@ -31,16 +31,16 @@ const VARIANTS = {
 }
 
 const SIZES = {
-  sm: 'h-7 px-2.5 text-xs gap-1.5',
-  md: 'h-[34px] px-3 text-[13px] gap-1.5',
-  lg: 'h-[38px] px-4 text-sm gap-2'
+  sm: 'h-[29px] px-2.5 text-xs gap-1.5 rounded-[8px]',
+  md: 'h-[35px] px-3.5 text-[13px] gap-1.5 rounded-[9px]',
+  lg: 'h-[42px] px-4 text-sm gap-2 rounded-[10px]'
 }
 
 const resolvedVariant = computed(() => VARIANT_ALIASES[props.variant] || props.variant)
 
 const cls = computed(() => [
-  'inline-flex items-center justify-center rounded-[10px] font-medium whitespace-nowrap select-none',
-  'transition-colors duration-150 active:opacity-90',
+  'inline-flex items-center justify-center font-medium whitespace-nowrap select-none cursor-pointer',
+  'transition-all duration-150 active:scale-[0.985]',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
   'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
   SIZES[props.size] || SIZES.md,

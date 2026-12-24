@@ -268,39 +268,51 @@ onBeforeUnmount(() => {
       </template>
     </PageHeader>
 
-    <p
-      v-if="error"
-      class="mb-3 mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
-    >{{ error }}</p>
+    <p v-if="error" class="ui-error-banner mb-3 mt-4" role="alert">
+      <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
 
-    <!-- 默认上游 + 全部上游连通状态 -->
-    <div class="ui-card mb-4 mt-4 p-4">
-      <div class="mb-2 flex items-center justify-between gap-2">
-        <div class="flex items-baseline gap-2">
-          <h2 class="text-[13px] font-semibold text-ink">上游连通状态</h2>
-          <span class="text-[11px] text-ink-muted">每 30 秒自动探测 /health（不通时回落 /v1/models）</span>
+    <!-- 上游连通状态摘要（紧凑自适应网格） -->
+    <div class="ui-card mb-4 mt-4 p-4 sm:p-5">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="ui-icon-well h-7 w-7 bg-accent-soft text-accent">
+            <i class="fa-solid fa-heart-pulse text-[11px]" aria-hidden="true"></i>
+          </span>
+          <div>
+            <h2 class="text-[13.5px] font-semibold leading-tight text-ink">上游连通状态</h2>
+            <p class="text-[11px] text-ink-muted">每 30 秒自动探测 /health（不通时回落 /v1/models）</p>
+          </div>
         </div>
-        <AppButton variant="ghost" size="sm" title="编辑默认上游地址与 Key" @click="openDefaultEdit">
+        <AppButton variant="secondary" size="sm" title="编辑默认上游地址与 Key" @click="openDefaultEdit">
           <i class="fa-solid fa-pen" aria-hidden="true"></i>编辑默认上游
         </AppButton>
       </div>
-      <div class="divide-y divide-line-subtle">
-        <div v-for="s in statuses" :key="s.url" class="flex items-center gap-3 py-2" :title="statusTitle(s)">
-          <span class="dot" :class="s.up ? 'is-up' : 'is-down'" aria-hidden="true"></span>
-          <span class="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{{ s.url }}</span>
-          <StatusBadge v-if="s.isDefault" tone="info">默认</StatusBadge>
-          <StatusBadge :tone="s.up ? 'success' : 'danger'">{{ s.up ? '正常' : '不可达' }}</StatusBadge>
-          <span class="w-20 text-right text-[12px] tnum text-ink-muted">
-            {{ s.latencyMs >= 0 ? s.latencyMs + ' ms' : '—' }}
-          </span>
-        </div>
-        <div v-if="!loading && statuses.length === 0" class="py-6 text-center text-[13px] text-ink-muted">
-          暂无上游实例
+      <div class="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+        <div
+          v-for="s in statuses"
+          :key="s.url"
+          class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors"
+          :class="s.up ? 'border-line bg-surface/60' : 'border-danger-line bg-danger-soft'"
+          :title="statusTitle(s)"
+        >
+          <span class="ui-dot" :class="s.up ? 'is-up' : 'is-down'" aria-hidden="true"></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="truncate font-mono text-[12px] font-medium text-ink">{{ s.url }}</span>
+              <StatusBadge v-if="s.isDefault" tone="info">默认</StatusBadge>
+            </div>
+            <div class="mt-0.5 flex items-center gap-2 text-[11px] text-ink-muted tnum">
+              <span :class="s.up ? 'text-success font-medium' : 'text-danger font-medium'">{{ s.up ? '正常' : '不可达' }}</span>
+              <span>{{ s.latencyMs >= 0 ? `${s.latencyMs} ms` : '无响应' }}</span>
+            </div>
+          </div>
         </div>
       </div>
-      <p class="mt-2 text-[11px] leading-5 text-ink-muted">
-        默认上游已作为下方路由表首行展示；未命中路由的模型都发往这里，编辑保存即时生效
-      </p>
+      <div v-if="!loading && statuses.length === 0" class="py-5 text-center text-[13px] text-ink-muted">
+        暂无上游实例
+      </div>
     </div>
 
     <!-- 路由表 -->
@@ -318,27 +330,29 @@ onBeforeUnmount(() => {
         </thead>
         <tbody>
           <!-- 默认上游作为首行：未命中任何路由的模型（如 qwen3）的发向，不可删除，只能编辑 -->
-          <tr>
+          <tr class="is-default-route">
             <td>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <StatusBadge tone="info">默认</StatusBadge>
-                <span class="text-[11px] text-ink-muted">未命中下方路由的模型（如 qwen3）</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <StatusBadge tone="info" :dot="true">默认</StatusBadge>
+                <span class="text-[12px] text-ink-secondary">未命中下方路由的模型（如 qwen3）</span>
               </div>
             </td>
             <td>
               <div class="flex items-center gap-2">
                 <span
-                  class="dot"
+                  class="ui-dot"
                   :class="statusOf(meta.defaultUpstream)?.up ? 'is-up' : (statusOf(meta.defaultUpstream) ? 'is-down' : 'is-unknown')"
                   :title="statusOf(meta.defaultUpstream) ? (statusOf(meta.defaultUpstream).up ? '上游正常' : '上游不可达') : '尚未探测'"
                   aria-hidden="true"
                 ></span>
-                <span class="font-mono text-[12px] text-ink">{{ meta.defaultUpstream }}</span>
+                <span class="font-mono text-[12px] font-medium text-ink">{{ meta.defaultUpstream }}</span>
               </div>
             </td>
-            <td class="font-mono text-[12px] text-ink-muted">{{ meta.defaultApiKeyMasked || '无' }}</td>
+            <td>
+              <span class="ui-code-pill">{{ meta.defaultApiKeyMasked || '无' }}</span>
+            </td>
             <td class="text-[12px] text-ink-muted">默认上游（兜底）</td>
-            <td class="text-[12px] text-ink-muted">{{ fmtTime(meta.defaultUpdatedAt) }}</td>
+            <td class="text-[12px] tnum text-ink-muted">{{ fmtTime(meta.defaultUpdatedAt) }}</td>
             <td>
               <div class="flex items-center justify-end gap-1">
                 <AppButton
@@ -367,18 +381,18 @@ onBeforeUnmount(() => {
           </tr>
           <tr v-for="r in routes" :key="r.id">
             <td>
-              <div class="flex flex-wrap gap-1">
+              <div class="flex flex-wrap gap-1.5">
                 <span
                   v-for="m in r.models"
                   :key="m"
-                  class="inline-block rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary"
+                  class="ui-code-pill"
                 >{{ m }}</span>
               </div>
             </td>
             <td>
               <div class="flex items-center gap-2">
                 <span
-                  class="dot"
+                  class="ui-dot"
                   :class="statusOf(r.upstream)?.up ? 'is-up' : (statusOf(r.upstream) ? 'is-down' : 'is-unknown')"
                   :title="statusOf(r.upstream) ? (statusOf(r.upstream).up ? '上游正常' : '上游不可达') : '尚未探测'"
                   aria-hidden="true"
@@ -386,9 +400,11 @@ onBeforeUnmount(() => {
                 <span class="font-mono text-[12px] text-ink">{{ r.upstream }}</span>
               </div>
             </td>
-            <td class="font-mono text-[12px] text-ink-muted">{{ r.apiKeyMasked || '无' }}</td>
+            <td>
+              <span class="ui-code-pill">{{ r.apiKeyMasked || '无' }}</span>
+            </td>
             <td class="text-[12px] text-ink-muted">{{ r.remark || '—' }}</td>
-            <td class="text-[12px] text-ink-muted">{{ fmtTime(r.updatedAt) }}</td>
+            <td class="text-[12px] tnum text-ink-muted">{{ fmtTime(r.updatedAt) }}</td>
             <td>
               <div class="flex items-center justify-end gap-1">
                 <AppButton
@@ -563,26 +579,5 @@ onBeforeUnmount(() => {
 <style scoped>
 :deep(th.text-right) {
   text-align: right;
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 auto;
-  border-radius: 9999px;
-}
-
-.dot.is-up {
-  background: var(--success);
-  box-shadow: 0 0 0 3px var(--success-bg);
-}
-
-.dot.is-down {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px var(--danger-bg);
-}
-
-.dot.is-unknown {
-  background: var(--text-muted, #8b949e);
 }
 </style>

@@ -414,10 +414,10 @@ function barColor(bar) {
       </div>
     </div>
 
-    <p
-      v-if="error"
-      class="mb-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
-    >{{ error }}</p>
+    <p v-if="error" class="ui-error-banner mb-3" role="alert">
+      <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
 
     <div class="ui-table-wrap" tabindex="0" role="region" aria-label="API Key 列表">
       <table class="ui-table min-w-[1180px]">
@@ -441,14 +441,14 @@ function barColor(bar) {
             </td>
           </tr>
           <tr v-for="k in filteredKeys" :key="k.id">
-            <td class="text-[13px] font-medium text-ink">{{ k.name }}</td>
+            <td class="text-[13px] font-semibold text-ink">{{ k.name }}</td>
             <td>
-              <span class="inline-block rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">{{ k.keyPrefix }}…</span>
+              <span class="ui-code-pill">{{ k.keyPrefix }}…</span>
             </td>
             <td class="text-[12px] text-ink-muted">{{ fmtExpiry(k.expiresAt) }}</td>
             <td class="w-44">
-              <div class="mb-1 text-[12px] tnum text-ink-muted">{{ pctText(k.tokensUsed, k.tokenQuota) }}</div>
-              <div v-if="k.tokenQuota != null" class="h-1.5 overflow-hidden rounded-full bg-subtle">
+              <div class="mb-1.5 text-[12px] tnum text-ink-secondary">{{ pctText(k.tokensUsed, k.tokenQuota) }}</div>
+              <div v-if="k.tokenQuota != null" class="h-2 overflow-hidden rounded-full bg-subtle">
                 <div
                   class="h-full rounded-full transition-all"
                   :class="barColor(pctBar(k.tokensUsed, k.tokenQuota))"
@@ -457,8 +457,8 @@ function barColor(bar) {
               </div>
             </td>
             <td class="w-40">
-              <div class="mb-1 text-[12px] tnum text-ink-muted">{{ pctText(k.requestsUsed, k.requestQuota) }}</div>
-              <div v-if="k.requestQuota != null" class="h-1.5 overflow-hidden rounded-full bg-subtle">
+              <div class="mb-1.5 text-[12px] tnum text-ink-secondary">{{ pctText(k.requestsUsed, k.requestQuota) }}</div>
+              <div v-if="k.requestQuota != null" class="h-2 overflow-hidden rounded-full bg-subtle">
                 <div
                   class="h-full rounded-full transition-all"
                   :class="barColor(pctBar(k.requestsUsed, k.requestQuota))"
@@ -467,10 +467,10 @@ function barColor(bar) {
               </div>
             </td>
             <td>
-              <StatusBadge :tone="statusMeta(k.status).tone">{{ statusMeta(k.status).label }}</StatusBadge>
+              <StatusBadge :tone="statusMeta(k.status).tone" :dot="true">{{ statusMeta(k.status).label }}</StatusBadge>
             </td>
-            <td class="text-[12px] text-ink-muted">{{ fmtTime(k.createdAt) }}</td>
-            <td class="text-[12px] text-ink-muted">{{ fmtTime(k.lastUsedAt) }}</td>
+            <td class="text-[12px] tnum text-ink-muted">{{ fmtTime(k.createdAt) }}</td>
+            <td class="text-[12px] tnum text-ink-muted">{{ fmtTime(k.lastUsedAt) }}</td>
             <td>
               <div class="flex items-center justify-end gap-1">
                 <AppButton variant="ghost" size="sm" title="编辑名称、有效期与配额" @click="openEdit(k)">

@@ -219,13 +219,13 @@ export default {
   z-index: 2000;
   left: 0;
   top: calc(100% + 6px);
-  width: 272px;
-  padding: 10px;
+  width: 276px;
+  padding: 12px;
   background: var(--surface-glass-strong);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--shadow-pop), var(--surface-edge);
 }
 

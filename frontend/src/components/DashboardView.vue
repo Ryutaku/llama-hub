@@ -124,54 +124,54 @@ const TOOLTIP_GLASS_CSS = 'border-radius: 10px; backdrop-filter: blur(10px);'
 
 const CHART_THEME = {
   light: {
-    axisLine: 'rgba(15, 23, 42, 0.10)',
-    splitLine: 'rgba(15, 23, 42, 0.06)',
+    axisLine: 'rgba(15, 23, 42, 0.08)',
+    splitLine: 'rgba(15, 23, 42, 0.055)',
     axisLabel: '#64748b',
-    axisPointerShadow: 'rgba(15, 23, 42, 0.04)',
-    tooltipBg: 'rgba(255, 255, 255, 0.88)',
-    tooltipBorder: 'rgba(226, 232, 240, 0.9)',
+    axisPointerShadow: 'rgba(15, 118, 110, 0.045)',
+    tooltipBg: 'rgba(255, 255, 255, 0.94)',
+    tooltipBorder: 'rgba(15, 23, 42, 0.10)',
     tooltipText: '#0f172a',
     tooltipMuted: '#64748b',
-    tooltipDivider: '#f1f5f9',
-    tooltipShadow: '0 12px 32px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06)',
+    tooltipDivider: 'rgba(15, 23, 42, 0.07)',
+    tooltipShadow: '0 14px 36px -8px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05)',
     legend: '#475569',
-    line: '#2563eb',
-    areaTop: 'rgba(37, 99, 235, 0.20)',
-    areaBottom: 'rgba(37, 99, 235, 0)',
-    cached: '#8dd5c1',
-    cachedTop: '#7ccdb7',
-    cachedBottom: '#a2e0ce',
-    prompt: '#10b981',
-    promptTop: '#16c48a',
-    promptBottom: '#0d9e6e',
-    completion: '#3b82f6',
-    completionTop: '#4e91f8',
-    completionBottom: '#2563eb'
+    line: '#0f766e',
+    areaTop: 'rgba(15, 118, 110, 0.22)',
+    areaBottom: 'rgba(15, 118, 110, 0)',
+    cached: '#99f6e4',
+    cachedTop: '#5eead4',
+    cachedBottom: '#99f6e4',
+    prompt: '#0d9488',
+    promptTop: '#14b8a6',
+    promptBottom: '#0f766e',
+    completion: '#4f46e5',
+    completionTop: '#6366f1',
+    completionBottom: '#4338ca'
   },
   dark: {
-    axisLine: 'rgba(255, 255, 255, 0.10)',
-    splitLine: 'rgba(255, 255, 255, 0.07)',
-    axisLabel: '#788092',
-    axisPointerShadow: 'rgba(255, 255, 255, 0.04)',
-    tooltipBg: 'rgba(19, 21, 26, 0.86)',
-    tooltipBorder: 'rgba(148, 163, 184, 0.24)',
-    tooltipText: '#f3f4f6',
-    tooltipMuted: '#9ca3af',
-    tooltipDivider: 'rgba(255, 255, 255, 0.08)',
-    tooltipShadow: '0 14px 34px rgba(0, 0, 0, 0.5)',
-    legend: '#9ca3af',
-    line: '#60a5fa',
-    areaTop: 'rgba(96, 165, 250, 0.26)',
-    areaBottom: 'rgba(96, 165, 250, 0)',
-    cached: 'rgba(52, 211, 153, 0.35)',
-    cachedTop: 'rgba(52, 211, 153, 0.42)',
-    cachedBottom: 'rgba(52, 211, 153, 0.28)',
-    prompt: '#34d399',
-    promptTop: '#34d399',
-    promptBottom: '#10b981',
-    completion: '#60a5fa',
-    completionTop: '#60a5fa',
-    completionBottom: '#3b82f6'
+    axisLine: 'rgba(148, 163, 184, 0.12)',
+    splitLine: 'rgba(148, 163, 184, 0.08)',
+    axisLabel: '#748299',
+    axisPointerShadow: 'rgba(45, 212, 191, 0.055)',
+    tooltipBg: 'rgba(17, 22, 31, 0.92)',
+    tooltipBorder: 'rgba(148, 163, 184, 0.22)',
+    tooltipText: '#f1f5f9',
+    tooltipMuted: '#94a3b8',
+    tooltipDivider: 'rgba(148, 163, 184, 0.12)',
+    tooltipShadow: '0 16px 38px rgba(0, 0, 0, 0.55)',
+    legend: '#94a3b8',
+    line: '#2dd4bf',
+    areaTop: 'rgba(45, 212, 191, 0.26)',
+    areaBottom: 'rgba(45, 212, 191, 0)',
+    cached: 'rgba(45, 212, 191, 0.34)',
+    cachedTop: 'rgba(94, 234, 212, 0.42)',
+    cachedBottom: 'rgba(45, 212, 191, 0.24)',
+    prompt: '#14b8a6',
+    promptTop: '#2dd4bf',
+    promptBottom: '#0d9488',
+    completion: '#818cf8',
+    completionTop: '#a5b4fc',
+    completionBottom: '#6366f1'
   }
 }
 
@@ -455,82 +455,100 @@ const tokChartOption = computed(() => {
       </template>
     </PageHeader>
 
-    <p
-      v-if="error"
-      class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
-    >{{ error }}</p>
+    <p v-if="error" class="ui-error-banner mt-4" role="alert">
+      <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
 
     <!-- KPI -->
-    <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div class="ui-card p-4">
+    <div class="mt-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--accent);">
         <div class="flex items-start justify-between gap-2">
-          <span class="text-[12px] text-ink-muted">今日请求数</span>
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent-soft text-accent">
-            <i class="fa-solid fa-left-right text-[11px]" aria-hidden="true"></i>
+          <span class="text-[12.5px] font-medium text-ink-muted">今日请求数</span>
+          <span class="ui-icon-well h-8 w-8 bg-accent-soft text-accent border-accent/15">
+            <i class="fa-solid fa-arrows-left-right text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-2 text-[26px] font-semibold leading-tight tnum text-ink">
+        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : fmtInt(Math.round(cuReq.display.value)) }}
         </div>
+        <div class="mt-2.5 text-[11.5px] text-ink-muted">累计代理调用次数</div>
       </div>
 
-      <div class="ui-card p-4">
+      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--accent-secondary);">
         <div class="flex items-start justify-between gap-2">
-          <span class="text-[12px] text-ink-muted">今日 Tokens 消耗</span>
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-success-soft text-success">
-            <i class="fa-solid fa-coins text-[11px]" aria-hidden="true"></i>
+          <span class="text-[12.5px] font-medium text-ink-muted">今日 Tokens 消耗</span>
+          <span class="ui-icon-well h-8 w-8 bg-info-soft text-info border-info-line">
+            <i class="fa-solid fa-coins text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-2 text-[26px] font-semibold leading-tight tnum text-ink">
+        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : fmtTok(Math.round(cuTok.display.value)) }}
         </div>
+        <div class="mt-2.5 text-[11.5px] text-ink-muted">输入 + 输出 Token 总量</div>
       </div>
 
-      <div class="ui-card p-4">
+      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--warning);">
         <div class="flex items-start justify-between gap-2">
-          <span class="text-[12px] text-ink-muted">今日缓存命中率</span>
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-warning-soft text-warning">
-            <i class="fa-solid fa-bolt-lightning text-[11px]" aria-hidden="true"></i>
+          <span class="text-[12.5px] font-medium text-ink-muted">今日缓存命中率</span>
+          <span class="ui-icon-well h-8 w-8 bg-warning-soft text-warning border-warning-line">
+            <i class="fa-solid fa-bolt-lightning text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-2 text-[26px] font-semibold leading-tight tnum text-ink">
+        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : `${Math.round(cuRate.display.value * 10) / 10}%` }}
         </div>
+        <div class="mt-2.5 text-[11.5px] text-ink-muted">KV Cache 复用占比</div>
       </div>
 
-      <div class="ui-card p-4">
+      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--success);">
         <div class="flex items-start justify-between gap-2">
-          <span class="text-[12px] text-ink-muted">活跃 Key 数</span>
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-info-soft text-info">
-            <i class="fa-solid fa-key text-[11px]" aria-hidden="true"></i>
+          <span class="text-[12.5px] font-medium text-ink-muted">活跃 Key 数</span>
+          <span class="ui-icon-well h-8 w-8 bg-success-soft text-success border-success-line">
+            <i class="fa-solid fa-key text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-2 text-[26px] font-semibold leading-tight tnum text-ink">
+        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : fmtInt(Math.round(cuKey.display.value)) }}
         </div>
+        <div class="mt-2.5 text-[11.5px] text-ink-muted">当前可用访问密钥</div>
       </div>
     </div>
 
     <!-- 趋势图 -->
     <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <div class="ui-card p-4">
-        <div class="mb-2 flex items-center gap-2 text-[13px] font-medium text-ink">
-          <i class="fa-solid fa-chart-line text-accent" aria-hidden="true"></i>
-          近 {{ trendDays }} 天请求量
+      <div class="ui-card p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="ui-icon-well h-7 w-7 bg-accent-soft text-accent">
+              <i class="fa-solid fa-chart-line text-[11px]" aria-hidden="true"></i>
+            </span>
+            <div>
+              <div class="text-[13.5px] font-semibold leading-tight text-ink">请求量趋势</div>
+              <div class="text-[11px] text-ink-muted">近 {{ trendDays }} 天每日请求次数</div>
+            </div>
+          </div>
         </div>
-        <EChart v-if="hasTrend" :option="reqChartOption" height="200px" />
-        <div v-else class="flex h-[200px] items-center justify-center text-[13px] text-ink-muted">
+        <EChart v-if="hasTrend" :option="reqChartOption" height="220px" />
+        <div v-else class="flex h-[220px] items-center justify-center text-[13px] text-ink-muted">
           近 {{ trendDays }} 天暂无数据
         </div>
       </div>
 
-      <div class="ui-card p-4">
-        <div class="mb-2 flex items-center gap-2 text-[13px] font-medium text-ink">
-          <i class="fa-solid fa-coins text-success" aria-hidden="true"></i>
-          近 {{ trendDays }} 天 Tokens 消耗
+      <div class="ui-card p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="ui-icon-well h-7 w-7 bg-info-soft text-info">
+              <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i>
+            </span>
+            <div>
+              <div class="text-[13.5px] font-semibold leading-tight text-ink">Tokens 消耗分布</div>
+              <div class="text-[11px] text-ink-muted">近 {{ trendDays }} 天缓存 / 输入 / 输出堆叠</div>
+            </div>
+          </div>
         </div>
-        <EChart v-if="hasTrend" :option="tokChartOption" height="200px" />
-        <div v-else class="flex h-[200px] items-center justify-center text-[13px] text-ink-muted">
+        <EChart v-if="hasTrend" :option="tokChartOption" height="220px" />
+        <div v-else class="flex h-[220px] items-center justify-center text-[13px] text-ink-muted">
           近 {{ trendDays }} 天暂无数据
         </div>
       </div>
@@ -538,28 +556,34 @@ const tokChartOption = computed(() => {
 
     <!-- 底部非对称区域 -->
     <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <div class="ui-card p-4 lg:col-span-8">
-        <div class="mb-3 flex items-center gap-2 text-[13px] font-medium text-ink">
-          <i class="fa-solid fa-ranking-star text-accent" aria-hidden="true"></i>
-          今日 Top 5 活跃 Key
+      <div class="ui-card p-5 lg:col-span-8">
+        <div class="mb-4 flex items-center gap-2.5">
+          <span class="ui-icon-well h-7 w-7 bg-accent-soft text-accent">
+            <i class="fa-solid fa-ranking-star text-[11px]" aria-hidden="true"></i>
+          </span>
+          <div>
+            <div class="text-[13.5px] font-semibold leading-tight text-ink">今日 Top 5 活跃 Key</div>
+            <div class="text-[11px] text-ink-muted">按当日请求次数排序</div>
+          </div>
         </div>
-        <div v-if="!data?.topKeys || data.topKeys.length === 0" class="py-6 text-center text-[13px] text-ink-muted">
+        <div v-if="!data?.topKeys || data.topKeys.length === 0" class="py-8 text-center text-[13px] text-ink-muted">
           今日暂无调用
         </div>
-        <div v-else class="space-y-3">
+        <div v-else class="space-y-3.5">
           <div v-for="(k, i) in data.topKeys" :key="k.keyId">
-            <div class="mb-1.5 flex items-baseline justify-between gap-3">
-              <div class="flex min-w-0 items-center gap-2">
-                <span class="w-5 shrink-0 text-[11px] font-medium tnum text-ink-muted">{{ String(i + 1).padStart(2, '0') }}</span>
-                <span class="truncate text-[13px] text-ink">{{ k.name }}</span>
+            <div class="mb-1.5 flex items-center justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="ui-rank" :class="i < 3 ? `is-${i + 1}` : ''">{{ i + 1 }}</span>
+                <span class="truncate text-[13px] font-medium text-ink">{{ k.name }}</span>
               </div>
-              <span class="whitespace-nowrap text-[11px] tnum text-ink-muted">
-                {{ k.count }} 次 · {{ fmtTok(k.tokens) }} tok
-              </span>
+              <div class="flex shrink-0 items-center gap-2 text-[11.5px] tnum">
+                <span class="font-semibold text-ink">{{ fmtInt(k.count) }} 次</span>
+                <span class="rounded-md bg-subtle px-1.5 py-0.5 text-ink-muted">{{ fmtTok(k.tokens) }} tok</span>
+              </div>
             </div>
-            <div class="h-1.5 overflow-hidden rounded-full bg-subtle">
+            <div class="h-2 overflow-hidden rounded-full bg-subtle">
               <div
-                class="topbar-fill bar-fill h-full rounded-full bg-accent"
+                class="topbar-fill bar-fill h-full rounded-full"
                 :style="{ width: (barsIn ? barWidth(k.count / topMax) : 0) + '%' }"
               />
             </div>
@@ -567,31 +591,56 @@ const tokChartOption = computed(() => {
         </div>
       </div>
 
-      <div class="ui-card p-4 lg:col-span-4">
-        <div class="mb-3 flex items-center gap-2 text-[13px] font-medium text-ink">
-          <i class="fa-solid fa-server text-success" aria-hidden="true"></i>
-          上游服务状态
+      <div class="ui-card flex flex-col p-5 lg:col-span-4">
+        <div class="mb-4 flex items-center gap-2.5">
+          <span
+            class="ui-icon-well h-7 w-7"
+            :class="props.upstream?.up ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'"
+          >
+            <i class="fa-solid fa-server text-[11px]" aria-hidden="true"></i>
+          </span>
+          <div>
+            <div class="text-[13.5px] font-semibold leading-tight text-ink">默认上游状态</div>
+            <div class="text-[11px] text-ink-muted">实时探活摘要</div>
+          </div>
         </div>
 
-        <StatusBadge
-          :tone="props.upstream?.up ? 'success' : 'danger'"
-          :dot="true"
-          :pulse="!!props.upstream?.up"
-          size="md"
-        >{{ props.upstream?.up ? '正常' : '不可达' }}</StatusBadge>
-
-        <div class="mt-3 grid grid-cols-2 gap-2">
-          <div class="rounded-lg border border-line-subtle bg-subtle px-3 py-2">
-            <div class="text-[11px] text-ink-muted">响应延迟</div>
-            <div class="mt-0.5 text-[13px] font-medium tnum text-ink">
-              {{ props.upstream?.latencyMs != null && props.upstream.latencyMs >= 0
-                ? `${props.upstream.latencyMs} ms`
-                : '最近探测失败' }}
+        <div
+          class="flex items-center gap-3 rounded-xl border p-3.5"
+          :class="props.upstream?.up ? 'border-success-line bg-success-soft' : 'border-danger-line bg-danger-soft'"
+        >
+          <span
+            class="ui-dot h-2.5 w-2.5"
+            :class="props.upstream?.up ? 'is-up' : 'is-down'"
+            aria-hidden="true"
+          ></span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[14px] font-semibold" :class="props.upstream?.up ? 'text-success' : 'text-danger'">
+              {{ props.upstream?.up ? '服务连接正常' : '上游不可达' }}
+            </div>
+            <div class="mt-0.5 text-[11.5px] text-ink-secondary">
+              {{ props.upstream?.up ? '代理转发与流式输出就绪' : '请检查上游服务或网络连通性' }}
             </div>
           </div>
-          <div class="rounded-lg border border-line-subtle bg-subtle px-3 py-2">
-            <div class="text-[11px] text-ink-muted">自动探测</div>
-            <div class="mt-0.5 text-[13px] font-medium tnum text-ink">每 {{ UPSTREAM_PROBE_SECONDS }}s</div>
+          <StatusBadge
+            :tone="props.upstream?.up ? 'success' : 'danger'"
+            :dot="true"
+            :pulse="!!props.upstream?.up"
+          >{{ props.upstream?.up ? '在线' : '离线' }}</StatusBadge>
+        </div>
+
+        <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-line-subtle bg-subtle px-3.5 py-2.5">
+            <div class="text-[11px] text-ink-muted">响应延迟</div>
+            <div class="mt-1 text-[15px] font-semibold tnum text-ink">
+              {{ props.upstream?.latencyMs != null && props.upstream.latencyMs >= 0
+                ? `${props.upstream.latencyMs} ms`
+                : '探测失败' }}
+            </div>
+          </div>
+          <div class="rounded-xl border border-line-subtle bg-subtle px-3.5 py-2.5">
+            <div class="text-[11px] text-ink-muted">探测周期</div>
+            <div class="mt-1 text-[15px] font-semibold tnum text-ink">每 {{ UPSTREAM_PROBE_SECONDS }}s</div>
           </div>
         </div>
       </div>

@@ -26,21 +26,22 @@ const sizeClass = computed(() => (SIZES.includes(props.size) ? props.size : 'sm'
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   border: 1px solid transparent;
   border-radius: 9999px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1;
   white-space: nowrap;
 }
 
 .badge--sm {
-  padding: 3px 8px;
+  padding: 4px 8.5px;
   font-size: 11px;
 }
 
 .badge--md {
-  padding: 4px 10px;
+  padding: 5px 11px;
   font-size: 12px;
 }
 

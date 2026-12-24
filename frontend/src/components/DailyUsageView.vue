@@ -102,29 +102,52 @@ function fmtPct(v) {
 
 <template>
   <div>
-    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div class="ui-card p-3">
-        <div class="text-[11px] text-ink-muted">总请求次数</div>
-        <div class="mt-1 text-[20px] font-semibold leading-tight tnum text-ink">
+    <div class="mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      <div class="ui-card ui-kpi p-4" style="--kpi-accent: var(--accent);">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-[12px] font-medium text-ink-muted">总请求次数</span>
+          <span class="ui-icon-well h-7 w-7 bg-accent-soft text-accent">
+            <i class="fa-solid fa-arrows-left-right text-[11px]" aria-hidden="true"></i>
+          </span>
+        </div>
+        <div class="mt-2.5 text-[24px] font-semibold leading-none tracking-[-0.025em] tnum text-ink">
           {{ fmtInt(total?.count) }}
         </div>
       </div>
-      <div class="ui-card p-3">
-        <div class="text-[11px] text-ink-muted">总 Token</div>
-        <div class="mt-1 text-[20px] font-semibold leading-tight tnum text-ink">
+      <div class="ui-card ui-kpi p-4" style="--kpi-accent: var(--accent-secondary);">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-[12px] font-medium text-ink-muted">总 Token</span>
+          <span class="ui-icon-well h-7 w-7 bg-info-soft text-info">
+            <i class="fa-solid fa-coins text-[11px]" aria-hidden="true"></i>
+          </span>
+        </div>
+        <div class="mt-2.5 text-[24px] font-semibold leading-none tracking-[-0.025em] tnum text-ink">
           {{ fmtTok(total?.totalTokens) }}
         </div>
       </div>
-      <div class="ui-card p-3">
-        <div class="text-[11px] text-ink-muted">缓存命中率</div>
-        <div class="mt-1 text-[20px] font-semibold leading-tight tnum text-ink">
+      <div class="ui-card ui-kpi p-4" style="--kpi-accent: var(--warning);">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-[12px] font-medium text-ink-muted">缓存命中率</span>
+          <span class="ui-icon-well h-7 w-7 bg-warning-soft text-warning">
+            <i class="fa-solid fa-bolt-lightning text-[11px]" aria-hidden="true"></i>
+          </span>
+        </div>
+        <div class="mt-2.5 text-[24px] font-semibold leading-none tracking-[-0.025em] tnum text-ink">
           {{ fmtPct(total?.cacheHitRate) }}
         </div>
       </div>
-      <div class="ui-card p-3">
-        <div class="text-[11px] text-ink-muted">错误数</div>
+      <div class="ui-card ui-kpi p-4" :style="{ '--kpi-accent': Number(total?.errors) > 0 ? 'var(--danger)' : 'var(--success)' }">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-[12px] font-medium text-ink-muted">错误数</span>
+          <span
+            class="ui-icon-well h-7 w-7"
+            :class="Number(total?.errors) > 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'"
+          >
+            <i :class="Number(total?.errors) > 0 ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-check'" class="text-[11px]" aria-hidden="true"></i>
+          </span>
+        </div>
         <div
-          class="mt-1 text-[20px] font-semibold leading-tight tnum"
+          class="mt-2.5 text-[24px] font-semibold leading-none tracking-[-0.025em] tnum"
           :class="Number(total?.errors) > 0 ? 'text-danger' : 'text-ink'"
         >{{ fmtInt(total?.errors) }}</div>
       </div>
@@ -166,10 +189,10 @@ function fmtPct(v) {
       </div>
     </div>
 
-    <p
-      v-if="error"
-      class="mb-3 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger"
-    >{{ error }}</p>
+    <p v-if="error" class="ui-error-banner mb-3" role="alert">
+      <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </p>
 
     <div v-if="result" class="ui-table-wrap" tabindex="0" role="region" aria-label="每日用量统计表格">
       <table class="ui-table min-w-[960px]">
@@ -203,9 +226,9 @@ function fmtPct(v) {
               :class="Number(i.errors) > 0 ? 'font-semibold text-danger' : 'text-ink-muted'"
             >{{ fmtInt(i.errors) }}</td>
             <td>
-              <div class="h-1.5 overflow-hidden rounded-full bg-subtle">
+              <div class="h-2 overflow-hidden rounded-full bg-subtle">
                 <div
-                  class="bar-fill h-full rounded-full bg-accent transition-all duration-300"
+                  class="bar-fill h-full rounded-full transition-all duration-300"
                   :style="{ width: barWidth(i.totalTokens) }"
                 />
               </div>
