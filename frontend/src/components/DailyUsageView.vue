@@ -4,6 +4,7 @@ import { api } from '../api'
 import { fmtTok } from '../ui'
 import DatePicker from './DatePicker.vue'
 import AppButton from './AppButton.vue'
+import AppSelect from './AppSelect.vue'
 
 const QUICK_RANGE_DAYS_WEEK = 7
 const QUICK_RANGE_DAYS_MONTH = 30
@@ -34,6 +35,11 @@ function monthStart() {
 
 const keys = ref([])
 const filterKey = ref('')
+
+const keyOptions = computed(() => [
+  { value: '', label: '全部' },
+  ...keys.value.map((k) => ({ value: k.id, label: `${k.name}（${k.keyPrefix}…）` }))
+])
 const startAt = ref(isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1))
 const endAt = ref(isoDaysAgo(0))
 const result = ref(null)
@@ -168,10 +174,7 @@ function fmtPct(v) {
         <div class="flex items-center gap-2">
           <span class="text-[12px] text-ink-muted">Key</span>
           <div class="w-48">
-            <select v-model="filterKey" class="ui-select" aria-label="按 API Key 过滤">
-              <option value="">全部</option>
-              <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
-            </select>
+            <AppSelect v-model="filterKey" :options="keyOptions" aria-label="按 API Key 过滤" />
           </div>
         </div>
         <div class="flex items-center gap-2">

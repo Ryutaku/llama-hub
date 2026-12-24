@@ -4,6 +4,7 @@ import { api } from '../api'
 import { toast, fmtTok } from '../ui'
 import AppButton from './AppButton.vue'
 import AppModal from './AppModal.vue'
+import AppSelect from './AppSelect.vue'
 import PageHeader from './PageHeader.vue'
 import StatusBadge from './StatusBadge.vue'
 
@@ -518,9 +519,7 @@ function barColor(bar) {
               <input v-model="form.number" type="number" min="1" class="ui-input" placeholder="数量" />
             </div>
             <div class="w-40">
-              <select v-model="form.unit" class="ui-select" aria-label="有效期单位">
-                <option v-for="u in UNITS" :key="u.value" :value="u.value">{{ u.label }}</option>
-              </select>
+              <AppSelect v-model="form.unit" :options="UNITS" aria-label="有效期单位" />
             </div>
           </div>
         </div>
@@ -573,9 +572,7 @@ function barColor(bar) {
               <input v-model="editForm.number" type="number" min="1" class="ui-input" placeholder="数量" />
             </div>
             <div class="w-40">
-              <select v-model="editForm.unit" class="ui-select" aria-label="有效期单位">
-                <option v-for="u in RELATIVE_UNITS" :key="u.value" :value="u.value">{{ u.label }}</option>
-              </select>
+              <AppSelect v-model="editForm.unit" :options="RELATIVE_UNITS" aria-label="有效期单位" />
             </div>
           </div>
           <p v-if="editForm.expiryMode === 'relative'" class="mt-1 text-[11px] text-ink-muted">到期时间自保存时刻重新计算</p>

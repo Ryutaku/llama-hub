@@ -4,6 +4,7 @@ import { api } from '../api'
 import { toast, fmtTok } from '../ui'
 import DatePicker from './DatePicker.vue'
 import AppButton from './AppButton.vue'
+import AppSelect from './AppSelect.vue'
 import Pagination from './Pagination.vue'
 import PageHeader from './PageHeader.vue'
 import StatusBadge from './StatusBadge.vue'
@@ -52,6 +53,16 @@ const filterKey = ref('')
 const filterModel = ref('')
 const startAt = ref(today())
 const endAt = ref(today())
+
+const keyOptions = computed(() => [
+  { value: '', label: '全部' },
+  ...keys.value.map((k) => ({ value: k.id, label: `${k.name}（${k.keyPrefix}…）` }))
+])
+
+const modelOptions = computed(() => [
+  { value: '', label: '全部' },
+  ...models.value.map((m) => ({ value: m, label: m }))
+])
 
 const activeQuickRange = computed(() => {
   const t = today()
@@ -185,19 +196,13 @@ function toggle(row) {
         <div class="flex shrink-0 items-center gap-2">
           <span class="whitespace-nowrap text-[12px] text-ink-muted">成员</span>
           <div class="w-48">
-            <select v-model="filterKey" class="ui-select" aria-label="按成员过滤">
-              <option value="">全部</option>
-              <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }}（{{ k.keyPrefix }}…）</option>
-            </select>
+            <AppSelect v-model="filterKey" :options="keyOptions" aria-label="按成员过滤" />
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <span class="whitespace-nowrap text-[12px] text-ink-muted">模型</span>
           <div class="w-48">
-            <select v-model="filterModel" class="ui-select" aria-label="按模型过滤">
-              <option value="">全部</option>
-              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
-            </select>
+            <AppSelect v-model="filterModel" :options="modelOptions" aria-label="按模型过滤" />
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-2">
