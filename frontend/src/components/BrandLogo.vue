@@ -27,20 +27,20 @@ const busId = `${uid}-bus`
   >
     <defs>
       <linearGradient :id="bgId" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#0f2027" />
-        <stop offset="100%" stop-color="#081217" />
+        <stop offset="0%" stop-color="#3587fa" />
+        <stop offset="100%" stop-color="#1d4ed8" />
       </linearGradient>
       <radialGradient :id="glowId" cx="22%" cy="14%" r="78%">
-        <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.38" />
-        <stop offset="100%" stop-color="#14b8a6" stop-opacity="0" />
+        <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.38" />
+        <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0" />
       </radialGradient>
       <linearGradient :id="markId" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#ffffff" />
         <stop offset="100%" stop-color="#e2e8f0" />
       </linearGradient>
       <linearGradient :id="busId" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#2dd4bf" />
-        <stop offset="100%" stop-color="#0f766e" />
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="100%" stop-color="#a5f3fc" />
       </linearGradient>
     </defs>
     <rect width="32" height="32" rx="8" :fill="`url(#${bgId})`" />
@@ -61,6 +61,6 @@ const busId = `${uid}-bus`
       :fill="`url(#${markId})`"
     />
     <rect x="7.5" y="23.8" width="12.2" height="2.8" rx="1.4" :fill="`url(#${busId})`" />
-    <circle cx="23.0" cy="25.2" r="1.5" fill="#5eead4" />
+    <circle cx="23.0" cy="25.2" r="1.5" fill="#a5f3fc" />
   </svg>
 </template>

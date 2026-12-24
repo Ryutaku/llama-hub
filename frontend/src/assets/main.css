@@ -1,49 +1,48 @@
 @import "tailwindcss";
 
 /* =========================================================
-   llama-hub 主题系统 — 澄曜精密 (Precision Optical Gateway)
+   llama-hub 主题系统 — 网关控制台
    ---------------------------------------------------------
    约定：*-light / *-dark 只存原始色值，不做任何引用；
    语义变量（--bg-*、--text-* …）按当前渲染方案绑定到其中一组。
    动态色通过 @theme inline 映射成 Tailwind 工具类。
-   主色：青玉 Teal (#0f766e / #2dd4bf) 搭配辅助靛蓝 Indigo
+   主色：蓝色与靛蓝
    ========================================================= */
 :root {
   color-scheme: light dark;
 
   /* ---- Light（清昼瓷白） ---- */
-  --bg-canvas-light: #f2f5f7;
+  --bg-canvas-light: #f3f6fb;
   --bg-surface-light: #ffffff;
-  --bg-sidebar-light: rgba(247, 250, 251, 0.86);
+  --bg-sidebar-light: rgba(244, 248, 255, 0.52);
   --bg-subtle-light: rgba(15, 23, 42, 0.04);
-  --bg-hover-light: rgba(15, 118, 110, 0.06);
+  --bg-hover-light: rgba(37, 99, 235, 0.06);
   --bg-input-light: rgba(255, 255, 255, 0.92);
-  --bg-header-light: rgba(246, 249, 250, 0.92);
-  --surface-glass-light: rgba(255, 255, 255, 0.84);
+  --bg-header-light: rgba(246, 249, 255, 0.82);
+  --surface-glass-light: rgba(255, 255, 255, 0.88);
   --surface-glass-strong-light: rgba(255, 255, 255, 0.94);
   --glass-blur-light: blur(16px) saturate(140%);
   --surface-edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --shadow-card-light: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.07);
-  --shadow-card-hover-light: 0 4px 12px -4px rgba(15, 23, 42, 0.08), 0 12px 28px -12px rgba(15, 118, 110, 0.1);
+  --shadow-card-light: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(30, 64, 120, 0.035);
+  --shadow-card-hover-light: 0 4px 12px -4px rgba(15, 23, 42, 0.08), 0 12px 28px -12px rgba(37, 99, 235, 0.1);
   --shadow-pop-light: 0 20px 48px -20px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.06);
   --canvas-tint-light:
-    radial-gradient(1100px 540px at 8% -12%, rgba(13, 148, 136, 0.085), transparent 62%),
-    radial-gradient(960px 520px at 96% -4%, rgba(79, 70, 229, 0.06), transparent 60%),
-    radial-gradient(840px 480px at 70% 108%, rgba(14, 165, 233, 0.045), transparent 64%);
-  --border-default-light: rgba(15, 23, 42, 0.09);
-  --border-subtle-light: rgba(15, 23, 42, 0.055);
+    radial-gradient(1100px 600px at 12% -8%, rgba(37, 99, 235, 0.09), transparent 62%),
+    radial-gradient(980px 580px at 96% 0%, rgba(14, 165, 233, 0.08), transparent 60%);
+  --border-default-light: rgba(119, 147, 185, 0.21);
+  --border-subtle-light: rgba(119, 147, 185, 0.14);
   --border-strong-light: rgba(15, 23, 42, 0.18);
   --text-primary-light: #0f172a;
   --text-secondary-light: #475569;
   --text-muted-light: #64748b;
-  --accent-light: #0f766e;
-  --accent-hover-light: #115e59;
-  --accent-soft-light: rgba(15, 118, 110, 0.1);
+  --accent-light: #2563eb;
+  --accent-hover-light: #1d4ed8;
+  --accent-soft-light: rgba(37, 99, 235, 0.1);
   --accent-contrast-light: #ffffff;
   --accent-secondary-light: #4f46e5;
   --accent-secondary-soft-light: rgba(79, 70, 229, 0.09);
-  --btn-primary-bg-light: #0f766e;
-  --btn-primary-hover-light: #115e59;
+  --btn-primary-bg-light: #2563eb;
+  --btn-primary-hover-light: #1d4ed8;
   --btn-primary-fg-light: #ffffff;
   --success-light: #047857;
   --success-bg-light: rgba(5, 150, 105, 0.1);
@@ -60,8 +59,8 @@
   --code-bg-light: #0f172a;
   --code-fg-light: #e2e8f0;
   --code-border-light: #1e293b;
-  --row-default-bg-light: rgba(15, 118, 110, 0.032);
-  --row-default-bar-light: #0f766e;
+  --row-default-bg-light: rgba(37, 99, 235, 0.032);
+  --row-default-bar-light: #2563eb;
   --rank-1-bg-light: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
   --rank-2-bg-light: linear-gradient(135deg, #94a3b8 0%, #475569 100%);
   --rank-3-bg-light: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
@@ -72,7 +71,7 @@
   --bg-surface-dark: #11161f;
   --bg-sidebar-dark: rgba(12, 16, 23, 0.84);
   --bg-subtle-dark: rgba(148, 163, 184, 0.08);
-  --bg-hover-dark: rgba(45, 212, 191, 0.08);
+  --bg-hover-dark: rgba(56, 189, 248, 0.08);
   --bg-input-dark: rgba(9, 13, 19, 0.78);
   --bg-header-dark: rgba(17, 22, 31, 0.88);
   --surface-glass-dark: rgba(17, 22, 31, 0.76);
@@ -80,10 +79,10 @@
   --glass-blur-dark: blur(18px) saturate(140%);
   --surface-edge-dark: inset 0 1px 0 rgba(255, 255, 255, 0.065);
   --shadow-card-dark: 0 1px 2px rgba(0, 0, 0, 0.36), 0 12px 28px -10px rgba(0, 0, 0, 0.48);
-  --shadow-card-hover-dark: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 14px 32px -14px rgba(45, 212, 191, 0.14);
+  --shadow-card-hover-dark: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 14px 32px -14px rgba(56, 189, 248, 0.14);
   --shadow-pop-dark: 0 24px 54px -22px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.36);
   --canvas-tint-dark:
-    radial-gradient(960px 520px at 8% -12%, rgba(20, 184, 166, 0.14), transparent 62%),
+    radial-gradient(960px 520px at 8% -12%, rgba(56, 189, 248, 0.14), transparent 62%),
     radial-gradient(880px 520px at 96% -8%, rgba(99, 102, 241, 0.11), transparent 58%),
     radial-gradient(760px 500px at 66% 110%, rgba(14, 165, 233, 0.08), transparent 66%);
   --border-default-dark: rgba(148, 163, 184, 0.14);
@@ -91,16 +90,16 @@
   --border-strong-dark: rgba(148, 163, 184, 0.28);
   --text-primary-dark: #f1f5f9;
   --text-secondary-dark: #94a3b8;
-  --text-muted-dark: #748299;
-  --accent-dark: #2dd4bf;
-  --accent-hover-dark: #5eead4;
-  --accent-soft-dark: rgba(45, 212, 191, 0.12);
-  --accent-contrast-dark: #042f2e;
+  --text-muted-dark: #93a4be;
+  --accent-dark: #38bdf8;
+  --accent-hover-dark: #7dd3fc;
+  --accent-soft-dark: rgba(56, 189, 248, 0.12);
+  --accent-contrast-dark: #082f49;
   --accent-secondary-dark: #818cf8;
   --accent-secondary-soft-dark: rgba(129, 140, 248, 0.14);
-  --btn-primary-bg-dark: #14b8a6;
-  --btn-primary-hover-dark: #2dd4bf;
-  --btn-primary-fg-dark: #042f2e;
+  --btn-primary-bg-dark: #38bdf8;
+  --btn-primary-hover-dark: #38bdf8;
+  --btn-primary-fg-dark: #082f49;
   --success-dark: #34d399;
   --success-bg-dark: rgba(16, 185, 129, 0.12);
   --success-border-dark: rgba(52, 211, 153, 0.28);
@@ -116,8 +115,8 @@
   --code-bg-dark: #070a0f;
   --code-fg-dark: #e2e8f0;
   --code-border-dark: #1e293b;
-  --row-default-bg-dark: rgba(45, 212, 191, 0.055);
-  --row-default-bar-dark: #2dd4bf;
+  --row-default-bg-dark: rgba(56, 189, 248, 0.055);
+  --row-default-bar-dark: #38bdf8;
   --rank-1-bg-dark: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
   --rank-2-bg-dark: linear-gradient(135deg, #cbd5e1 0%, #64748b 100%);
   --rank-3-bg-dark: linear-gradient(135deg, #fdba74 0%, #ea580c 100%);
@@ -345,65 +344,6 @@
   --rank-fg: var(--rank-fg-light);
 }
 
-/* 支持 light-dark() 的浏览器统一交给 color-scheme 解析 */
-@supports (color: light-dark(white, black)) {
-  :root,
-  :root:has(> head > meta[name="color-scheme"][content="dark"]),
-  :root:has(> head > meta[name="color-scheme"][content="light"]) {
-    --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
-    --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
-    --bg-sidebar: light-dark(var(--bg-sidebar-light), var(--bg-sidebar-dark));
-    --bg-subtle: light-dark(var(--bg-subtle-light), var(--bg-subtle-dark));
-    --bg-hover: light-dark(var(--bg-hover-light), var(--bg-hover-dark));
-    --bg-input: light-dark(var(--bg-input-light), var(--bg-input-dark));
-    --border-default: light-dark(var(--border-default-light), var(--border-default-dark));
-    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
-    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
-    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
-    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
-    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
-    --accent: light-dark(var(--accent-light), var(--accent-dark));
-    --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
-    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
-    --accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
-    --accent-secondary: light-dark(var(--accent-secondary-light), var(--accent-secondary-dark));
-    --accent-secondary-soft: light-dark(var(--accent-secondary-soft-light), var(--accent-secondary-soft-dark));
-    --btn-primary-bg: light-dark(var(--btn-primary-bg-light), var(--btn-primary-bg-dark));
-    --btn-primary-hover: light-dark(var(--btn-primary-hover-light), var(--btn-primary-hover-dark));
-    --btn-primary-fg: light-dark(var(--btn-primary-fg-light), var(--btn-primary-fg-dark));
-    --success: light-dark(var(--success-light), var(--success-dark));
-    --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
-    --success-border: light-dark(var(--success-border-light), var(--success-border-dark));
-    --warning: light-dark(var(--warning-light), var(--warning-dark));
-    --warning-bg: light-dark(var(--warning-bg-light), var(--warning-bg-dark));
-    --warning-border: light-dark(var(--warning-border-light), var(--warning-border-dark));
-    --danger: light-dark(var(--danger-light), var(--danger-dark));
-    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
-    --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
-    --info: light-dark(var(--info-light), var(--info-dark));
-    --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
-    --info-border: light-dark(var(--info-border-light), var(--info-border-dark));
-    --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
-    --code-fg: light-dark(var(--code-fg-light), var(--code-fg-dark));
-    --code-border: light-dark(var(--code-border-light), var(--code-border-dark));
-    --bg-header: light-dark(var(--bg-header-light), var(--bg-header-dark));
-    --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
-    --surface-glass-strong: light-dark(var(--surface-glass-strong-light), var(--surface-glass-strong-dark));
-    --glass-blur: light-dark(var(--glass-blur-light), var(--glass-blur-dark));
-    --surface-edge: light-dark(var(--surface-edge-light), var(--surface-edge-dark));
-    --shadow-card: light-dark(var(--shadow-card-light), var(--shadow-card-dark));
-    --shadow-card-hover: light-dark(var(--shadow-card-hover-light), var(--shadow-card-hover-dark));
-    --shadow-pop: light-dark(var(--shadow-pop-light), var(--shadow-pop-dark));
-    --canvas-tint: light-dark(var(--canvas-tint-light), var(--canvas-tint-dark));
-    --row-default-bg: light-dark(var(--row-default-bg-light), var(--row-default-bg-dark));
-    --row-default-bar: light-dark(var(--row-default-bar-light), var(--row-default-bar-dark));
-    --rank-1-bg: light-dark(var(--rank-1-bg-light), var(--rank-1-bg-dark));
-    --rank-2-bg: light-dark(var(--rank-2-bg-light), var(--rank-2-bg-dark));
-    --rank-3-bg: light-dark(var(--rank-3-bg-light), var(--rank-3-bg-dark));
-    --rank-fg: light-dark(var(--rank-fg-light), var(--rank-fg-dark));
-  }
-}
-
 /* 语义变量 -> Tailwind 工具类（必须 inline，保证运行时读取 var） */
 @theme inline {
   --color-canvas: var(--bg-canvas);
@@ -448,7 +388,7 @@
 }
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Helvetica, Arial, sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, Menlo, monospace;
 }
 
@@ -515,7 +455,7 @@ button[aria-disabled="true"] {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--shadow-card), var(--surface-edge);
 }
 
@@ -662,7 +602,7 @@ button[aria-disabled="true"] {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--shadow-card), var(--surface-edge);
 }
 
@@ -693,12 +633,10 @@ button[aria-disabled="true"] {
 }
 
 .ui-table th {
-  padding: 11px 14px;
-  background: var(--bg-header);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: 13px 16px;
+  background: color-mix(in srgb, var(--bg-canvas) 70%, var(--bg-surface));
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.015em;
   text-align: left;
@@ -711,7 +649,7 @@ button[aria-disabled="true"] {
 }
 
 .ui-table td {
-  padding: 11px 14px;
+  padding: 13px 16px;
   vertical-align: middle;
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -754,7 +692,7 @@ button[aria-disabled="true"] {
   background: var(--bg-subtle);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -826,7 +764,7 @@ button[aria-disabled="true"] {
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.14), 0 4px 12px -6px var(--accent), inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 
-/* 进度条填充：由青玉过渡到浅靛青，层次细腻 */
+/* 进度条填充：由蓝色过渡到浅靛青，层次细腻 */
 .bar-fill {
   background-image: linear-gradient(
     90deg,

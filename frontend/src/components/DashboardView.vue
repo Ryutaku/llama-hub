@@ -127,7 +127,7 @@ const CHART_THEME = {
     axisLine: 'rgba(15, 23, 42, 0.08)',
     splitLine: 'rgba(15, 23, 42, 0.055)',
     axisLabel: '#64748b',
-    axisPointerShadow: 'rgba(15, 118, 110, 0.045)',
+    axisPointerShadow: 'rgba(37, 99, 235, 0.045)',
     tooltipBg: 'rgba(255, 255, 255, 0.94)',
     tooltipBorder: 'rgba(15, 23, 42, 0.10)',
     tooltipText: '#0f172a',
@@ -135,15 +135,15 @@ const CHART_THEME = {
     tooltipDivider: 'rgba(15, 23, 42, 0.07)',
     tooltipShadow: '0 14px 36px -8px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05)',
     legend: '#475569',
-    line: '#0f766e',
-    areaTop: 'rgba(15, 118, 110, 0.22)',
-    areaBottom: 'rgba(15, 118, 110, 0)',
-    cached: '#99f6e4',
-    cachedTop: '#5eead4',
-    cachedBottom: '#99f6e4',
-    prompt: '#0d9488',
-    promptTop: '#14b8a6',
-    promptBottom: '#0f766e',
+    line: '#2563eb',
+    areaTop: 'rgba(37, 99, 235, 0.22)',
+    areaBottom: 'rgba(37, 99, 235, 0)',
+    cached: '#bae6fd',
+    cachedTop: '#7dd3fc',
+    cachedBottom: '#bae6fd',
+    prompt: '#3182ed',
+    promptTop: '#60a5fa',
+    promptBottom: '#2563eb',
     completion: '#4f46e5',
     completionTop: '#6366f1',
     completionBottom: '#4338ca'
@@ -152,7 +152,7 @@ const CHART_THEME = {
     axisLine: 'rgba(148, 163, 184, 0.12)',
     splitLine: 'rgba(148, 163, 184, 0.08)',
     axisLabel: '#748299',
-    axisPointerShadow: 'rgba(45, 212, 191, 0.055)',
+    axisPointerShadow: 'rgba(56, 189, 248, 0.055)',
     tooltipBg: 'rgba(17, 22, 31, 0.92)',
     tooltipBorder: 'rgba(148, 163, 184, 0.22)',
     tooltipText: '#f1f5f9',
@@ -160,15 +160,15 @@ const CHART_THEME = {
     tooltipDivider: 'rgba(148, 163, 184, 0.12)',
     tooltipShadow: '0 16px 38px rgba(0, 0, 0, 0.55)',
     legend: '#94a3b8',
-    line: '#2dd4bf',
-    areaTop: 'rgba(45, 212, 191, 0.26)',
-    areaBottom: 'rgba(45, 212, 191, 0)',
-    cached: 'rgba(45, 212, 191, 0.34)',
-    cachedTop: 'rgba(94, 234, 212, 0.42)',
-    cachedBottom: 'rgba(45, 212, 191, 0.24)',
-    prompt: '#14b8a6',
-    promptTop: '#2dd4bf',
-    promptBottom: '#0d9488',
+    line: '#38bdf8',
+    areaTop: 'rgba(56, 189, 248, 0.26)',
+    areaBottom: 'rgba(56, 189, 248, 0)',
+    cached: 'rgba(56, 189, 248, 0.34)',
+    cachedTop: 'rgba(125, 211, 252, 0.42)',
+    cachedBottom: 'rgba(56, 189, 248, 0.24)',
+    prompt: '#60a5fa',
+    promptTop: '#38bdf8',
+    promptBottom: '#3182ed',
     completion: '#818cf8',
     completionTop: '#a5b4fc',
     completionBottom: '#6366f1'
@@ -461,57 +461,57 @@ const tokChartOption = computed(() => {
     </p>
 
     <!-- KPI -->
-    <div class="mt-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--accent);">
-        <div class="flex items-start justify-between gap-2">
-          <span class="text-[12.5px] font-medium text-ink-muted">今日请求数</span>
-          <span class="ui-icon-well h-8 w-8 bg-accent-soft text-accent border-accent/15">
+    <div class="ui-card metrics mt-5 grid grid-cols-2 lg:grid-cols-4">
+      <div class="metric">
+        <div class="flex items-center gap-2">
+          <span class="text-[13px] font-medium text-ink-secondary">今日请求数</span>
+          <span class="ui-icon-well order-first h-6 w-6 bg-accent-soft text-accent border-accent/15">
             <i class="fa-solid fa-arrows-left-right text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
+        <div class="mt-3 text-[clamp(22px,2.2vw,32px)] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : fmtInt(Math.round(cuReq.display.value)) }}
         </div>
-        <div class="mt-2.5 text-[11.5px] text-ink-muted">累计代理调用次数</div>
+        <div class="mt-2.5 text-xs text-ink-muted">累计代理调用次数</div>
       </div>
 
-      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--accent-secondary);">
-        <div class="flex items-start justify-between gap-2">
-          <span class="text-[12.5px] font-medium text-ink-muted">今日 Tokens 消耗</span>
-          <span class="ui-icon-well h-8 w-8 bg-info-soft text-info border-info-line">
+      <div class="metric">
+        <div class="flex items-center gap-2">
+          <span class="text-[13px] font-medium text-ink-secondary">今日 Token 消耗</span>
+          <span class="ui-icon-well order-first h-6 w-6 bg-info-soft text-info border-info-line">
             <i class="fa-solid fa-coins text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
+        <div class="mt-3 text-[clamp(22px,2.2vw,32px)] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : fmtTok(Math.round(cuTok.display.value)) }}
         </div>
-        <div class="mt-2.5 text-[11.5px] text-ink-muted">输入 + 输出 Token 总量</div>
+        <div class="mt-2.5 text-xs text-ink-muted">输入 + 输出 Token 总量</div>
       </div>
 
-      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--warning);">
-        <div class="flex items-start justify-between gap-2">
-          <span class="text-[12.5px] font-medium text-ink-muted">今日缓存命中率</span>
-          <span class="ui-icon-well h-8 w-8 bg-warning-soft text-warning border-warning-line">
+      <div class="metric">
+        <div class="flex items-center gap-2">
+          <span class="text-[13px] font-medium text-ink-secondary">今日缓存命中率</span>
+          <span class="ui-icon-well order-first h-6 w-6 bg-warning-soft text-warning border-warning-line">
             <i class="fa-solid fa-bolt-lightning text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
+        <div class="mt-3 text-[clamp(22px,2.2vw,32px)] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : `${Math.round(cuRate.display.value * 10) / 10}%` }}
         </div>
-        <div class="mt-2.5 text-[11.5px] text-ink-muted">KV Cache 复用占比</div>
+        <div class="mt-2.5 text-xs text-ink-muted">KV Cache 复用占比</div>
       </div>
 
-      <div class="ui-card ui-kpi p-4 sm:p-5" style="--kpi-accent: var(--success);">
-        <div class="flex items-start justify-between gap-2">
-          <span class="text-[12.5px] font-medium text-ink-muted">活跃 Key 数</span>
-          <span class="ui-icon-well h-8 w-8 bg-success-soft text-success border-success-line">
+      <div class="metric">
+        <div class="flex items-center gap-2">
+          <span class="text-[13px] font-medium text-ink-secondary">活跃 Key 数</span>
+          <span class="ui-icon-well order-first h-6 w-6 bg-success-soft text-success border-success-line">
             <i class="fa-solid fa-key text-[12px]" aria-hidden="true"></i>
           </span>
         </div>
-        <div class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
+        <div class="mt-3 text-[clamp(22px,2.2vw,32px)] font-semibold leading-none tracking-[-0.03em] tnum text-ink">
           {{ loading ? '—' : fmtInt(Math.round(cuKey.display.value)) }}
         </div>
-        <div class="mt-2.5 text-[11.5px] text-ink-muted">当前可用访问密钥</div>
+        <div class="mt-2.5 text-xs text-ink-muted">当前可用访问密钥</div>
       </div>
     </div>
 
@@ -524,8 +524,8 @@ const tokChartOption = computed(() => {
               <i class="fa-solid fa-chart-line text-[11px]" aria-hidden="true"></i>
             </span>
             <div>
-              <div class="text-[13.5px] font-semibold leading-tight text-ink">请求量趋势</div>
-              <div class="text-[11px] text-ink-muted">近 {{ trendDays }} 天每日请求次数</div>
+              <div class="text-[15px] font-semibold leading-tight text-ink">请求量趋势</div>
+              <div class="mt-1 text-xs text-ink-muted">近 {{ trendDays }} 天每日请求次数</div>
             </div>
           </div>
         </div>
@@ -542,8 +542,8 @@ const tokChartOption = computed(() => {
               <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i>
             </span>
             <div>
-              <div class="text-[13.5px] font-semibold leading-tight text-ink">Tokens 消耗分布</div>
-              <div class="text-[11px] text-ink-muted">近 {{ trendDays }} 天缓存 / 输入 / 输出堆叠</div>
+              <div class="text-[15px] font-semibold leading-tight text-ink">Tokens 消耗分布</div>
+              <div class="mt-1 text-xs text-ink-muted">近 {{ trendDays }} 天缓存 / 输入 / 输出堆叠</div>
             </div>
           </div>
         </div>
@@ -562,8 +562,8 @@ const tokChartOption = computed(() => {
             <i class="fa-solid fa-ranking-star text-[11px]" aria-hidden="true"></i>
           </span>
           <div>
-            <div class="text-[13.5px] font-semibold leading-tight text-ink">今日 Top 5 活跃 Key</div>
-            <div class="text-[11px] text-ink-muted">按当日请求次数排序</div>
+            <div class="text-[15px] font-semibold leading-tight text-ink">今日 Top 5 活跃 Key</div>
+            <div class="mt-1 text-xs text-ink-muted">按当日请求次数排序</div>
           </div>
         </div>
         <div v-if="!data?.topKeys || data.topKeys.length === 0" class="py-8 text-center text-[13px] text-ink-muted">
@@ -600,8 +600,8 @@ const tokChartOption = computed(() => {
             <i class="fa-solid fa-server text-[11px]" aria-hidden="true"></i>
           </span>
           <div>
-            <div class="text-[13.5px] font-semibold leading-tight text-ink">默认上游状态</div>
-            <div class="text-[11px] text-ink-muted">实时探活摘要</div>
+            <div class="text-[15px] font-semibold leading-tight text-ink">默认上游状态</div>
+            <div class="mt-1 text-xs text-ink-muted">实时探活摘要</div>
           </div>
         </div>
 
@@ -631,7 +631,7 @@ const tokChartOption = computed(() => {
 
         <div class="mt-3.5 grid grid-cols-2 gap-2.5">
           <div class="rounded-xl border border-line-subtle bg-subtle px-3.5 py-2.5">
-            <div class="text-[11px] text-ink-muted">响应延迟</div>
+            <div class="mt-1 text-xs text-ink-muted">响应延迟</div>
             <div class="mt-1 text-[15px] font-semibold tnum text-ink">
               {{ props.upstream?.latencyMs != null && props.upstream.latencyMs >= 0
                 ? `${props.upstream.latencyMs} ms`
@@ -639,7 +639,7 @@ const tokChartOption = computed(() => {
             </div>
           </div>
           <div class="rounded-xl border border-line-subtle bg-subtle px-3.5 py-2.5">
-            <div class="text-[11px] text-ink-muted">探测周期</div>
+            <div class="mt-1 text-xs text-ink-muted">探测周期</div>
             <div class="mt-1 text-[15px] font-semibold tnum text-ink">每 {{ UPSTREAM_PROBE_SECONDS }}s</div>
           </div>
         </div>
@@ -649,6 +649,31 @@ const tokChartOption = computed(() => {
 </template>
 
 <style scoped>
+.metrics {
+  overflow: hidden;
+}
+
+.metric {
+  min-width: 0;
+  padding: clamp(14px, 1.6vw, 26px);
+  overflow-wrap: anywhere;
+}
+
+.metric + .metric {
+  border-left: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 63.999rem) {
+  .metric:nth-child(odd) {
+    border-left: none;
+  }
+
+  .metric:nth-child(n + 3) {
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+
 .topbar-fill {
   transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }

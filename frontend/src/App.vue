@@ -15,7 +15,7 @@ import BrandLogo from './components/BrandLogo.vue'
 
 const SIDEBAR_STORAGE_KEY = 'llama-hub-sidebar-collapsed'
 const UPSTREAM_POLL_MS = 30000
-const SIDEBAR_WIDTH_PX = 232
+const SIDEBAR_WIDTH_PX = 212
 const SIDEBAR_COLLAPSED_WIDTH_PX = 64
 const DESKTOP_BREAKPOINT_PX = 1024
 
@@ -280,16 +280,16 @@ onUnmounted(() => {
 
       <!-- 侧边栏 -->
       <aside
-        class="app-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-sidebar lg:sticky lg:top-0 lg:h-dvh"
+        class="app-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line lg:sticky lg:top-0 lg:h-dvh"
         :class="[sidebarCollapsed ? 'is-collapsed' : '', mobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0']"
         :style="sidebarVars"
         aria-label="主导航"
       >
-        <div class="brand-row flex h-[56px] shrink-0 items-center gap-2.5 border-b border-line-subtle px-4">
+        <div class="brand-row flex h-[60px] shrink-0 items-center gap-2.5 border-b border-line-subtle px-4">
           <BrandLogo :size="30" />
           <div class="sb-label min-w-0">
-            <div class="text-[14px] font-semibold leading-tight tracking-[-0.02em] text-ink">llama-hub</div>
-            <div class="mt-0.5 text-[10.5px] font-medium leading-tight text-ink-muted">API Gateway Console</div>
+            <div class="text-[16px] font-semibold leading-tight tracking-[-0.02em] text-ink">llama-hub</div>
+            <div class="mt-0.5 text-[11px] font-medium leading-tight text-ink-muted">模型网关控制台</div>
           </div>
         </div>
 
@@ -298,7 +298,7 @@ onUnmounted(() => {
             <div class="sb-label px-2.5 pb-1.5 text-[11px] font-medium tracking-[0.02em] text-ink-muted">
               {{ group.label }}
             </div>
-            <div class="space-y-0.5">
+            <div class="space-y-1">
               <button
                 v-for="item in group.items"
                 :key="item.key"
@@ -333,7 +333,7 @@ onUnmounted(() => {
                   {{ upstream.latencyMs == null ? '—' : `${upstream.latencyMs}ms` }}
                 </span>
               </span>
-              <span class="mt-1 block truncate text-[10.5px] leading-tight text-ink-muted">默认上游 · 点击管理路由</span>
+              <span class="mt-1 block truncate text-[11px] leading-tight text-ink-muted">默认上游 · 管理路由</span>
             </span>
           </button>
         </div>
@@ -341,7 +341,7 @@ onUnmounted(() => {
 
       <!-- 右侧主区域 -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="app-header sticky top-0 z-30 flex h-[56px] shrink-0 items-center gap-2.5 border-b border-line px-3.5 sm:px-5">
+        <header class="app-header sticky top-0 z-30 flex h-[60px] shrink-0 items-center gap-2.5 border-b border-line px-3.5 sm:px-5">
           <button
             type="button"
             class="topbar-btn inline-flex lg:hidden"
@@ -438,7 +438,7 @@ onUnmounted(() => {
         </header>
 
         <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6">
-          <div :key="tab" class="page-enter max-w-[1440px] mx-auto">
+          <div :key="tab" class="page-enter max-w-[1680px] mx-auto">
             <DashboardView
               v-if="tab === 'dashboard'"
               :upstream="upstream"
@@ -466,6 +466,7 @@ onUnmounted(() => {
 <style scoped>
 .app-sidebar {
   width: var(--sidebar-expanded);
+  background: var(--bg-surface);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   transition: width 0.18s ease, transform 0.2s ease;
@@ -477,13 +478,13 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 36px;
+  height: 40px;
   padding: 0 11px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 7px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -495,27 +496,17 @@ onUnmounted(() => {
 }
 
 .sb-item.is-active {
-  background: var(--accent-soft);
+  background: linear-gradient(90deg, var(--accent-soft), var(--bg-hover));
+  box-shadow: inset 3px 0 var(--accent);
   color: var(--accent);
   font-weight: 600;
-}
-
-.sb-item.is-active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
 }
 
 .sb-icon {
   width: 16px;
   flex: 0 0 auto;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   opacity: 0.85;
 }
 
@@ -562,10 +553,10 @@ onUnmounted(() => {
   min-width: 34px;
   padding: 0 9px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 7px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -609,7 +600,7 @@ onUnmounted(() => {
   border-radius: 6px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
@@ -653,6 +644,10 @@ onUnmounted(() => {
 }
 
 @media (min-width: 1024px) {
+  .app-sidebar {
+    background: var(--bg-sidebar);
+  }
+
   .app-sidebar.is-collapsed {
     width: var(--sidebar-collapsed);
   }
