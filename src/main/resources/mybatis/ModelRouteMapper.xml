@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.llama.hub.mapper.ModelRouteMapper">
+
+    <sql id="allColumns">
+        id, models, upstream, upstream_api_key, remark, created_at, updated_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        <![CDATA[
+        INSERT INTO t_model_route (models, upstream, upstream_api_key, remark, created_at, updated_at)
+        VALUES (#{models}, #{upstream}, #{upstreamApiKey}, #{remark}, #{createdAt}, #{updatedAt})
+        ]]>
+    </insert>
+
+    <select id="findAll" resultType="com.llama.hub.model.ModelRoute">
+        <![CDATA[
+        SELECT ]]>
+        <include refid="allColumns"/>
+        <![CDATA[
+        FROM t_model_route
+        ORDER BY id
+        ]]>
+    </select>
+
+    <select id="findById" resultType="com.llama.hub.model.ModelRoute">
+        <![CDATA[
+        SELECT ]]>
+        <include refid="allColumns"/>
+        <![CDATA[
+        FROM t_model_route
+        WHERE id = #{id}
+        ]]>
+    </select>
+
+    <select id="count" resultType="int">
+        <![CDATA[
+        SELECT COUNT(*) FROM t_model_route
+        ]]>
+    </select>
+
+    <!-- 管理端整行编辑：models/upstream/apiKey/remark 全量覆盖，调用方负责先读旧值合并 -->
+    <update id="update">
+        <![CDATA[
+        UPDATE t_model_route
+        SET models = #{models},
+            upstream = #{upstream},
+            upstream_api_key = #{upstreamApiKey},
+            remark = #{remark},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+        ]]>
+    </update>
+
+    <delete id="deleteById">
+        <![CDATA[
+        DELETE FROM t_model_route WHERE id = #{id}
+        ]]>
+    </delete>
+
+</mapper>

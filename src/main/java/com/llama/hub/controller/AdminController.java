@@ -14,6 +14,7 @@ import com.llama.hub.model.KeyInfo;
 import com.llama.hub.model.KeyUpdateCommand;
 import com.llama.hub.model.PageResult;
 import com.llama.hub.model.RevealResult;
+import com.llama.hub.model.UpstreamHealthInfo;
 import com.llama.hub.model.UpstreamStatusInfo;
 import com.llama.hub.model.UsageStatsInfo;
 import com.llama.hub.service.AuditService;
@@ -67,6 +68,12 @@ public class AdminController {
     @GetMapping("/api/admin/upstream/status")
     public UpstreamStatusInfo upstreamStatus() {
         return healthService.status();
+    }
+
+    /** 全部上游实例（默认 + 各路由）的健康状态，供路由页展示 */
+    @GetMapping("/api/admin/upstream/statuses")
+    public List<UpstreamHealthInfo> upstreamStatuses() {
+        return healthService.statuses();
     }
 
     @GetMapping("/api/admin/stats/usage")

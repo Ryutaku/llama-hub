@@ -100,5 +100,14 @@ export const api = {
   logs: (params) => request(`/api/admin/logs?${qs(params)}`),
   logModels: () => request('/api/admin/logs/models'),
   exportLogs: (params) => downloadCsv(`/api/admin/logs/export?${qs(params)}`),
-  auditLogs: (params) => request(`/api/admin/audit-logs?${qs(params)}`)
+  auditLogs: (params) => request(`/api/admin/audit-logs?${qs(params)}`),
+  routes: () => request('/api/admin/routes'),
+  createRoute: (data) => request('/api/admin/routes', { method: 'POST', body: JSON.stringify(data) }),
+  updateDefaultUpstream: (data) =>
+    request('/api/admin/default-upstream', { method: 'PUT', body: JSON.stringify(data) }),
+  updateRoute: (id, data) =>
+    request(`/api/admin/routes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteRoute: (id) => request(`/api/admin/routes/${id}`, { method: 'DELETE' }),
+  testRoute: (id) => request(`/api/admin/routes/${id}/test`, { method: 'POST' }),
+  upstreamStatuses: () => request('/api/admin/upstream/statuses')
 }

@@ -6,6 +6,7 @@ import { initTheme, isDark, toggleTheme } from './theme'
 import LoginView from './components/LoginView.vue'
 import DashboardView from './components/DashboardView.vue'
 import ApiKeysView from './components/ApiKeysView.vue'
+import RoutesView from './components/RoutesView.vue'
 import LogsView from './components/LogsView.vue'
 import UsageStatsView from './components/UsageStatsView.vue'
 import AuditLogsView from './components/AuditLogsView.vue'
@@ -33,6 +34,7 @@ const NAV_GROUPS = [
     label: '网关接入',
     items: [
       { key: 'keys', label: 'API Keys', icon: 'fa-solid fa-key' },
+      { key: 'routes', label: '路由管理', icon: 'fa-solid fa-diagram-project' },
       { key: 'audit', label: '审计日志', icon: 'fa-solid fa-shield-halved' }
     ]
   }
@@ -413,6 +415,7 @@ onUnmounted(() => {
               :refresh="tab === 'dashboard'"
             />
             <ApiKeysView v-else-if="tab === 'keys'" />
+            <RoutesView v-else-if="tab === 'routes'" />
             <LogsView v-else-if="tab === 'logs'" />
             <UsageStatsView v-else-if="tab === 'usage'" />
             <AuditLogsView v-else-if="tab === 'audit'" />

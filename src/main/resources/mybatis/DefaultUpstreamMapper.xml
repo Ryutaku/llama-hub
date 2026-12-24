@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.llama.hub.mapper.DefaultUpstreamMapper">
+
+    <select id="findById" resultType="com.llama.hub.model.DefaultUpstream">
+        <![CDATA[
+        SELECT id, upstream, upstream_api_key, updated_at
+        FROM t_gateway_default_upstream
+        WHERE id = #{id}
+        ]]>
+    </select>
+
+    <insert id="insert">
+        <![CDATA[
+        INSERT INTO t_gateway_default_upstream (id, upstream, upstream_api_key, updated_at)
+        VALUES (#{id}, #{upstream}, #{upstreamApiKey}, #{updatedAt})
+        ]]>
+    </insert>
+
+    <update id="update">
+        <![CDATA[
+        UPDATE t_gateway_default_upstream
+        SET upstream = #{upstream},
+            upstream_api_key = #{upstreamApiKey},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+        ]]>
+    </update>
+
+</mapper>

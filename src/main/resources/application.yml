@@ -20,9 +20,13 @@ spring:
       request-timeout: -1
 
 gateway:
+  # 默认上游（未命中路由的模型走这里）：仅启动时 t_gateway_default_upstream 为空时作种子导入一次；
+  # 之后以库表为准，在管理界面「路由管理」修改即时生效，改这里不再影响运行中的网关
   upstream: http://192.168.2.185:18082
   # 上游 Strata 服务的 API Key；非空时转发统一带 Authorization: Bearer，客户端凭据不透传
   upstream-api-key: sk-strata-be-PHxFWCdv7PkL17lrLIBd3VYoT0_vT7tr9841g4V8
+  # 模型路由：启动时若 t_model_route 表为空，本节作为种子导入一次；之后以库表为准，
+  # 在管理界面「路由管理」增删改即时生效，改本节不再影响运行中的路由
   model-routes:
     - models: [qwen4, qwen4-35b-a3b-gsq-rco-iq3-xxs]
       # 如果 185 仅在回环地址监听，请配置为网关可访问的转发地址。
