@@ -91,6 +91,7 @@ public class ModelRouteService {
         ModelRoutesInfo info = new ModelRoutesInfo();
         info.setDefaultUpstream(defaultRow.getUpstream());
         info.setDefaultApiKeyMasked(maskApiKey(defaultRow.getUpstreamApiKey()));
+        info.setDefaultUpdatedAt(defaultRow.getUpdatedAt());
         info.setRoutes(modelRouteMapper.findAll().stream().map(this::toInfo).toList());
         return info;
     }
@@ -170,8 +171,18 @@ public class ModelRouteService {
     /** 立即探活该路由的上游（携带其 API Key），并刷新周期探测缓存 */
     public RouteTestResult test(Long id) {
         ModelRoute route = requireById(id);
-        UpstreamStatusInfo probe = upstreamHealthService.probe(
-                new Upstream(route.getUpstream(), route.getUpstreamApiKey()));
+        return toTestResult(upstreamHealthService.probe(
+                new Upstream(route.getUpstream(), route.getUpstreamApiKey())));
+    }
+
+    /** 立即探活默认上游 */
+    public RouteTestResult testDefaultUpstream() {
+        DefaultUpstream row = defaultRow();
+        return toTestResult(upstreamHealthService.probe(
+                new Upstream(row.getUpstream(), row.getUpstreamApiKey())));
+    }
+
+    private RouteTestResult toTestResult(UpstreamStatusInfo probe) {
         RouteTestResult result = new RouteTestResult();
         result.setOk(probe.isUp());
         result.setLatencyMs(probe.getLatencyMs());

@@ -51,6 +51,14 @@ public class ModelRouteController {
         return updated;
     }
 
+    @PostMapping("/api/admin/default-upstream/test")
+    public RouteTestResult testDefaultUpstream(HttpServletRequest request) {
+        RouteTestResult result = modelRouteService.testDefaultUpstream();
+        auditService.record(username(request), "DEFAULT_UPSTREAM_TEST", "default-upstream",
+                "ok: " + result.isOk() + "; " + result.getMessage(), request.getRemoteAddr());
+        return result;
+    }
+
     @PutMapping("/api/admin/routes/{id}")
     public ModelRouteInfo updateRoute(@PathVariable Long id, @RequestBody Map<String, Object> body,
                                       HttpServletRequest request) {

@@ -5,8 +5,8 @@
 llama-hub（目录名 llama-hub，artifact 名 llama-hub）是 185 模型服务的 OpenAI 兼容 API 网关与管理控制台：
 
 - 网关（数据面）：`/v1/*` 反向代理，默认上游 `http://192.168.2.185:18082`，含 API Key 认证、用量限额、调用日志统计
-- 多上游路由：`gateway.model-routes` 按**模型名精确匹配**转发，未命中走默认上游；`/v1/**`（`ProxyService`）与 `/v1/responses`（`ResponsesProxyService`）共用 `UpstreamRouter`；`GET /v1/models` 在多上游时合并各上游列表（只保留 `resolve(id)` 属于该上游的条目）
-- 管理界面：Vue 3 SPA（GitHub Light 风格）：仪表盘、API Keys、调用日志、用量统计、审计日志
+- 多上游路由：库表 `t_model_route`（路由）+ `t_gateway_default_upstream`（默认上游）为唯一事实源，由 `ModelRouteService` 维护、`UpstreamRouter` 持有不可变快照原子替换，管理端改后即时生效免重启；按**模型名精确匹配**转发，未命中走默认上游；`/v1/**`（`ProxyService`）与 `/v1/responses`（`ResponsesProxyService`）共用 `UpstreamRouter`；`GET /v1/models` 在多上游时合并各上游列表（只保留 `resolve(id)` 属于该上游的条目）。`gateway.upstream` / `gateway.upstream-api-key` / `gateway.model-routes` 仅在对应表为空时作启动种子导入一次
+- 管理界面：Vue 3 SPA（GitHub Light 风格）：仪表盘、API Keys、路由管理、调用日志、用量统计、审计日志
 
 ## 技术栈
 
@@ -25,7 +25,8 @@ llama-hub（目录名 llama-hub，artifact 名 llama-hub）是 185 模型服务�
 - 分离打包：jar（class + mybatis mapper XML）+ `lib/` + `resources/`（application.yml + static/）平级，PropertiesLauncher，`java -jar llama-hub.jar` 零参数启动，不加启动参数；mapper XML 不进外置 resources/，改 SQL 即换 jar
 - 前端改动必须先 `npm run build` 再 `mvn package`；静态产物不进 jar，在 `resources/static/`
 - 日志：`logs/llama-hub.log`
-- 可配置项在 `resources/application.yml` 的 `gateway.*` 段：`upstream`、`upstream-api-key`、`model-routes`（每条 `models` + `upstream` + `upstream-api-key`）、`key.encryption-key`（建议环境变量覆盖）、`log.retention-days`、`log.body-enabled`、`admin.allowed-ips`
+- 可配置项在 `resources/application.yml` 的 `gateway.*` 段：`upstream`、`upstream-api-key`、`model-routes`（每条 `models` + `upstream` + `upstream-api-key`）——这三项现为启动种子，路由与默认上游以库表为准、在管理界面维护；`key.encryption-key`（建议环境变量覆盖）、`log.retention-days`、`log.body-enabled`、`admin.allowed-ips`
+- 路由管理接口：`/api/admin/routes`（GET/POST/PUT/DELETE）、`/api/admin/routes/{id}/test`、`/api/admin/default-upstream`（PUT）、`/api/admin/upstream/statuses`（全上游健康列表）；上游 Key 响应只回显掩码
 
 ## 包与模块约定
 

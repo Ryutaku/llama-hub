@@ -109,5 +109,6 @@ export const api = {
     request(`/api/admin/routes/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteRoute: (id) => request(`/api/admin/routes/${id}`, { method: 'DELETE' }),
   testRoute: (id) => request(`/api/admin/routes/${id}/test`, { method: 'POST' }),
+  testDefaultUpstream: () => request('/api/admin/default-upstream/test', { method: 'POST' }),
   upstreamStatuses: () => request('/api/admin/upstream/statuses')
 }

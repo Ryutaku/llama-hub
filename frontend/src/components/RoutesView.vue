@@ -19,6 +19,7 @@ const showDefaultEdit = ref(false)
 const deleteTarget = ref(null)
 const busy = ref(false)
 const testingIds = ref([])
+const testingDefault = ref(false)
 let statusTimer = null
 
 const EMPTY_FORM = { id: null, models: '', upstream: '', apiKey: '', keyMode: 'keep', remark: '' }
@@ -43,7 +44,11 @@ function splitModels(text) {
 async function load() {
   try {
     const [r, s] = await Promise.all([api.routes(), api.upstreamStatuses()])
-    meta.value = { defaultUpstream: r.defaultUpstream, defaultApiKeyMasked: r.defaultApiKeyMasked }
+    meta.value = {
+      defaultUpstream: r.defaultUpstream,
+      defaultApiKeyMasked: r.defaultApiKeyMasked,
+      defaultUpdatedAt: r.defaultUpdatedAt
+    }
     routes.value = r.routes || []
     statuses.value = s || []
     error.value = ''
@@ -202,6 +207,24 @@ async function confirmDelete() {
   }
 }
 
+async function doTestDefault() {
+  if (testingDefault.value) return
+  testingDefault.value = true
+  try {
+    const res = await api.testDefaultUpstream()
+    if (res.ok) {
+      toast(`默认上游连通正常 · ${res.latencyMs} ms · ${res.message}`, 'success')
+    } else {
+      toast(`默认上游连接失败：${res.message}`, 'error')
+    }
+    refreshStatuses()
+  } catch (e) {
+    toast(e.message, 'error')
+  } finally {
+    testingDefault.value = false
+  }
+}
+
 async function doTest(r) {
   if (testingIds.value.includes(r.id)) return
   testingIds.value = [...testingIds.value, r.id]
@@ -276,9 +299,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <p class="mt-2 text-[11px] leading-5 text-ink-muted">
-        默认上游 {{ meta.defaultUpstream }}
-        <template v-if="meta.defaultApiKeyMasked"> · Key {{ meta.defaultApiKeyMasked }}</template>
-        （未命中下方路由的模型都发往这里，可点右上角“编辑默认上游”修改，保存即时生效）
+        默认上游已作为下方路由表首行展示；未命中路由的模型都发往这里，编辑保存即时生效
       </p>
     </div>
 
@@ -296,6 +317,49 @@ onBeforeUnmount(() => {
           </tr>
         </thead>
         <tbody>
+          <!-- 默认上游作为首行：未命中任何路由的模型（如 qwen3）的发向，不可删除，只能编辑 -->
+          <tr>
+            <td>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <StatusBadge tone="info">默认</StatusBadge>
+                <span class="text-[11px] text-ink-muted">未命中下方路由的模型（如 qwen3）</span>
+              </div>
+            </td>
+            <td>
+              <div class="flex items-center gap-2">
+                <span
+                  class="dot"
+                  :class="statusOf(meta.defaultUpstream)?.up ? 'is-up' : (statusOf(meta.defaultUpstream) ? 'is-down' : 'is-unknown')"
+                  :title="statusOf(meta.defaultUpstream) ? (statusOf(meta.defaultUpstream).up ? '上游正常' : '上游不可达') : '尚未探测'"
+                  aria-hidden="true"
+                ></span>
+                <span class="font-mono text-[12px] text-ink">{{ meta.defaultUpstream }}</span>
+              </div>
+            </td>
+            <td class="font-mono text-[12px] text-ink-muted">{{ meta.defaultApiKeyMasked || '无' }}</td>
+            <td class="text-[12px] text-ink-muted">默认上游（兜底）</td>
+            <td class="text-[12px] text-ink-muted">{{ fmtTime(meta.defaultUpdatedAt) }}</td>
+            <td>
+              <div class="flex items-center justify-end gap-1">
+                <AppButton
+                  variant="ghost"
+                  size="sm"
+                  title="立即探测默认上游连通性"
+                  :disabled="testingDefault"
+                  @click="doTestDefault"
+                >
+                  <i
+                    :class="testingDefault ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-plug'"
+                    aria-hidden="true"
+                  ></i>
+                  {{ testingDefault ? '探测中' : '测试' }}
+                </AppButton>
+                <AppButton variant="ghost" size="sm" title="编辑默认上游地址与 Key" @click="openDefaultEdit">
+                  <i class="fa-solid fa-pen" aria-hidden="true"></i>编辑
+                </AppButton>
+              </div>
+            </td>
+          </tr>
           <tr v-if="!loading && routes.length === 0">
             <td colspan="6" class="px-4 py-10 text-center text-ink-muted">
               暂无自定义路由，点击右上角“新增路由”创建
