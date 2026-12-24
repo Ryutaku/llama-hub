@@ -19,11 +19,11 @@ const VARIANT_ALIASES = {
 }
 
 const VARIANTS = {
-  primary: 'bg-primary text-primary-fg border border-transparent hover:bg-primary-hover',
-  accent: 'bg-accent text-accent-contrast border border-transparent hover:bg-accent-hover',
+  primary: 'btn-sheen bg-primary text-primary-fg border border-transparent hover:bg-primary-hover',
+  accent: 'btn-sheen bg-accent text-accent-contrast border border-transparent hover:bg-accent-hover',
   success: 'bg-success-soft text-success border border-success-line hover:border-success',
   secondary:
-    'bg-surface text-ink border border-line hover:bg-hover hover:border-line-strong',
+    'bg-glass text-ink border border-line shadow-sm hover:bg-hover hover:border-line-strong',
   ghost:
     'bg-transparent text-ink-secondary border border-transparent hover:bg-hover hover:text-ink',
   danger: 'bg-danger-soft text-danger border border-danger-line hover:border-danger',
@@ -39,7 +39,7 @@ const SIZES = {
 const resolvedVariant = computed(() => VARIANT_ALIASES[props.variant] || props.variant)
 
 const cls = computed(() => [
-  'inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap select-none',
+  'inline-flex items-center justify-center rounded-[10px] font-medium whitespace-nowrap select-none',
   'transition-colors duration-150 active:opacity-90',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
   'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',

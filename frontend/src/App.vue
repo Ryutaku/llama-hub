@@ -244,7 +244,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-canvas text-ink">
+  <div class="min-h-screen text-ink">
     <!-- Toast -->
     <div
       v-if="ui.showToast"
@@ -329,7 +329,7 @@ onUnmounted(() => {
 
       <!-- 右侧主区域 -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <header class="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-line bg-canvas px-3 sm:px-4">
+        <header class="app-header sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-line px-3 sm:px-4">
           <button
             type="button"
             class="topbar-btn inline-flex lg:hidden"
@@ -436,6 +436,8 @@ onUnmounted(() => {
 <style scoped>
 .app-sidebar {
   width: var(--sidebar-expanded);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   transition: width 0.18s ease, transform 0.2s ease;
 }
 
@@ -462,8 +464,9 @@ onUnmounted(() => {
 }
 
 .sb-item.is-active {
-  background: var(--bg-subtle);
-  color: var(--text-primary);
+  background: linear-gradient(90deg, var(--accent-soft), transparent 88%);
+  box-shadow: inset 2px 0 0 var(--accent);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -485,8 +488,9 @@ onUnmounted(() => {
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  background: var(--bg-surface);
+  border-radius: 10px;
+  background: var(--surface-glass-strong);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   text-align: left;
 }
 
@@ -522,6 +526,12 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
+.app-header {
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
 .topbar-btn:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
@@ -535,8 +545,8 @@ onUnmounted(() => {
   height: 22px;
   border: 1px solid var(--border-default);
   border-radius: 9999px;
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -588,11 +598,11 @@ onUnmounted(() => {
 }
 
 .toast-card {
-  box-shadow: 0 8px 24px -16px rgb(9 14 23 / 0.35), 0 1px 2px rgb(9 14 23 / 0.06);
+  box-shadow: var(--shadow-pop), var(--surface-edge);
 }
 
 .user-menu {
-  box-shadow: 0 12px 32px -18px rgb(9 14 23 / 0.45), 0 2px 6px rgb(9 14 23 / 0.06);
+  box-shadow: var(--shadow-pop), var(--surface-edge);
 }
 
 @media (min-width: 1024px) {

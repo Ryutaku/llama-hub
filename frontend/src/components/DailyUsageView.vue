@@ -130,7 +130,7 @@ function fmtPct(v) {
       </div>
     </div>
 
-    <div class="ui-card mb-4 p-3">
+    <div class="ui-card ui-filter mb-4 p-3">
       <div class="ui-toolbar">
         <div class="ui-seg" role="group" aria-label="快捷日期范围">
           <button
@@ -205,7 +205,7 @@ function fmtPct(v) {
             <td>
               <div class="h-1.5 overflow-hidden rounded-full bg-subtle">
                 <div
-                  class="h-full rounded-full bg-accent transition-all duration-300"
+                  class="bar-fill h-full rounded-full bg-accent transition-all duration-300"
                   :style="{ width: barWidth(i.totalTokens) }"
                 />
               </div>

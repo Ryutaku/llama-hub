@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
   gap: 8px;
   border: 1px solid var(--border-default);
   border-radius: 8px;
-  background: var(--bg-surface);
+  background: var(--surface-glass);
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 500;
@@ -248,10 +248,12 @@ onBeforeUnmount(() => {
   list-style: none;
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface);
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 8px;
-  box-shadow: 0 12px 28px -16px rgb(9 14 23 / 0.35), 0 2px 6px rgb(9 14 23 / 0.06);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop), var(--surface-edge);
 }
 
 .size-menu.up {
@@ -292,9 +294,10 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   overflow: hidden;
-  background: var(--bg-surface);
+  background: var(--surface-glass);
   border: 1px solid var(--border-default);
-  border-radius: 8px;
+  border-radius: 10px;
+  box-shadow: var(--surface-edge);
 }
 
 .page-item {

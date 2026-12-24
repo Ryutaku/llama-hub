@@ -180,7 +180,7 @@ function toggle(row) {
       </template>
     </PageHeader>
 
-    <div class="ui-card mb-4 mt-4 p-3">
+    <div class="ui-card ui-filter mb-4 mt-4 p-3">
       <div class="ui-toolbar">
         <div class="flex shrink-0 items-center gap-2">
           <span class="whitespace-nowrap text-[12px] text-ink-muted">成员</span>

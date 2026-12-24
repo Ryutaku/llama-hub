@@ -345,19 +345,20 @@ server {
 }
 ```
 
-## 页面风格（GitHub Light，Tailwind 主题）
+## 页面风格（通透玻璃主题，Tailwind 主题变量）
 
-色值配置为 Tailwind 自定义主题变量（`@theme`），页面全部使用 utility class：
+色值全部集中在 `frontend/src/assets/main.css` 的主题层（`*-light` / `*-dark` 原始色值 + 语义变量 + `light-dark()`，由 `<meta name="color-scheme">` 驱动深浅切换），页面只用 utility class 和 `.ui-*` 全局类。参照 token-dashboard 的「清透工程浅色」语言，整体做通透处理：
 
-- 背景：`#ffffff`
-- 卡片/面板：`#f6f8fa`
-- 边框：`#d0d7de`
-- 文字主色：`#1f2328`
-- 文字次色：`#59636e`
-- 强调/按钮：`#1f883d`（绿）、`#0969da`（蓝）
-- 标签：圆角 pill，背景 `#eaeef2`
+- 画布：`--bg-canvas` 打底，叠加固定在视口的柔和极光渐变 `--canvas-tint`（浅色蓝/青，深色青/teal/靛），卡片半透明时透出这层渐变
+- 表面：`--surface-glass`（卡片、表格容器、侧边栏、顶栏）与 `--surface-glass-strong`（对话框、日期面板、分页下拉）+ `--glass-blur` 背景模糊，配 `--surface-edge` 顶部内高光
+- 边框：半透明发丝线（浅色 `#dfe6f1` / `#eaf0f8`，深色 `rgba(148,163,184,.18)`）
+- 阴影：`--shadow-card`（多层柔光）与 `--shadow-pop`（浮层）
+- 状态色：success / warning / danger / info 背景与边框一律用半透明 tint，不用实色
+- 强调：主按钮竖向渐变微光 `.btn-sheen`，进度条渐变填充 `.bar-fill`，侧边栏激活项渐变 + 内嵌强调条
 - 字体：`-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`
 - 代码字体：`ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace`
+
+注意：`backdrop-filter` 会为元素创建层叠上下文，卡片内含日期面板等绝对定位浮层时需加 `.ui-filter` 提升 `z-index`，避免浮层被后续卡片遮住。
 
 ## 项目结构
 

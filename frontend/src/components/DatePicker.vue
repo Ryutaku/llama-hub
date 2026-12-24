@@ -221,10 +221,12 @@ export default {
   top: calc(100% + 6px);
   width: 272px;
   padding: 10px;
-  background: var(--bg-surface);
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 10px;
-  box-shadow: 0 16px 40px -20px rgb(9 14 23 / 0.4), 0 2px 6px rgb(9 14 23 / 0.06);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop), var(--surface-edge);
 }
 
 .dp-header {
@@ -249,7 +251,7 @@ export default {
   height: 26px;
   border: 1px solid var(--border-default);
   border-radius: 6px;
-  background: var(--bg-surface);
+  background: var(--surface-glass);
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1;
@@ -328,7 +330,7 @@ export default {
   padding: 0 10px;
   border: 1px solid var(--border-default);
   border-radius: 6px;
-  background: var(--bg-surface);
+  background: var(--surface-glass);
   color: var(--text-secondary);
   font-size: 12px;
   cursor: pointer;

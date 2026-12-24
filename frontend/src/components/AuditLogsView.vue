@@ -117,7 +117,7 @@ function actionInfo(a) {
       description="记录登录、改密与 API Key 变更等管理端敏感操作"
     />
 
-    <div class="ui-card mb-4 mt-4 p-3">
+    <div class="ui-card ui-filter mb-4 mt-4 p-3">
       <div class="ui-toolbar">
         <div class="ui-seg" role="group" aria-label="快捷日期范围">
           <button

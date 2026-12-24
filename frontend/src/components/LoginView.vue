@@ -60,7 +60,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="grid min-h-screen bg-canvas text-ink lg:grid-cols-[1.15fr_0.85fr]">
+  <div class="grid min-h-screen text-ink lg:grid-cols-[1.15fr_0.85fr]">
     <!-- 左侧品牌与架构展示区 -->
     <aside class="hero-stage relative hidden flex-col justify-between overflow-hidden border-r border-line px-10 py-10 text-[#f3f4f6] lg:flex xl:px-14 xl:py-12">
       <div class="hero-glow" aria-hidden="true"></div>
@@ -133,7 +133,7 @@ async function submit() {
     </aside>
 
     <!-- 右侧舒展登录工作区 -->
-    <section class="relative flex min-h-screen flex-col justify-between bg-canvas px-6 py-8 sm:px-12">
+    <section class="login-stage relative flex min-h-screen flex-col justify-between px-6 py-8 sm:px-12">
       <!-- 顶部栏 -->
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 lg:invisible">
@@ -154,7 +154,7 @@ async function submit() {
       </div>
 
       <!-- 居中表单容器 -->
-      <div class="mx-auto my-auto w-full max-w-[420px] py-8">
+      <div class="ui-card mx-auto my-auto w-full max-w-[420px] px-6 py-8 sm:px-8">
         <div>
           <h2 class="text-[26px] font-semibold tracking-tight text-ink">登录控制台</h2>
           <p class="mt-1.5 text-[14px] text-ink-muted">请输入管理员账号和密码以继续</p>
@@ -231,6 +231,12 @@ async function submit() {
 </template>
 
 <style scoped>
+.login-stage {
+  background:
+    radial-gradient(720px 420px at 88% 6%, var(--accent-soft), transparent 62%),
+    radial-gradient(560px 360px at 8% 96%, rgba(14, 165, 233, 0.06), transparent 60%);
+}
+
 .hero-stage {
   background-color: #0d1017;
 }
@@ -255,7 +261,8 @@ async function submit() {
 }
 
 .hero-arch-card {
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .theme-pill {
@@ -266,7 +273,10 @@ async function submit() {
   padding: 0 12px;
   border: 1px solid var(--border-default);
   border-radius: 9999px;
-  background: var(--bg-surface);
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--surface-edge);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;

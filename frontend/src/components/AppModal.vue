@@ -180,7 +180,8 @@ function onPointerUp(event) {
 
 .ui-dialog::backdrop {
   background: rgb(8 9 12 / 0.45);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .ui-dialog-panel {
@@ -189,10 +190,12 @@ function onPointerUp(event) {
   width: 100%;
   max-height: calc(100dvh - 3rem);
   overflow: hidden;
-  background: var(--bg-surface);
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 12px;
-  box-shadow: 0 24px 60px -28px rgb(9 14 23 / 0.45), 0 2px 6px rgb(9 14 23 / 0.06);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop), var(--surface-edge);
   animation: ui-dialog-in 0.16s ease-out;
 }
 
@@ -254,6 +257,6 @@ function onPointerUp(event) {
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
 }
 </style>

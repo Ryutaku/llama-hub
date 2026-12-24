@@ -119,6 +119,8 @@ const BAR_WEEK_MAX_DAYS = 7
 const BAR_DEFAULT_MAX_DAYS = 14
 const Y_AXIS_SPLIT_COUNT = 4
 const ISO_YEAR_PREFIX = /^\d{4}-/
+// 图表 tooltip 玻璃化：半透明底 + 背景模糊，与页面卡片同一套通透语言
+const TOOLTIP_GLASS_CSS = 'border-radius: 10px; backdrop-filter: blur(10px);'
 
 const CHART_THEME = {
   light: {
@@ -126,12 +128,12 @@ const CHART_THEME = {
     splitLine: 'rgba(15, 23, 42, 0.06)',
     axisLabel: '#64748b',
     axisPointerShadow: 'rgba(15, 23, 42, 0.04)',
-    tooltipBg: '#ffffff',
-    tooltipBorder: '#e2e8f0',
+    tooltipBg: 'rgba(255, 255, 255, 0.88)',
+    tooltipBorder: 'rgba(226, 232, 240, 0.9)',
     tooltipText: '#0f172a',
     tooltipMuted: '#64748b',
     tooltipDivider: '#f1f5f9',
-    tooltipShadow: '0 8px 24px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05)',
+    tooltipShadow: '0 12px 32px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06)',
     legend: '#475569',
     line: '#2563eb',
     areaTop: 'rgba(37, 99, 235, 0.20)',
@@ -151,12 +153,12 @@ const CHART_THEME = {
     splitLine: 'rgba(255, 255, 255, 0.07)',
     axisLabel: '#788092',
     axisPointerShadow: 'rgba(255, 255, 255, 0.04)',
-    tooltipBg: '#13151a',
-    tooltipBorder: '#353a49',
+    tooltipBg: 'rgba(19, 21, 26, 0.86)',
+    tooltipBorder: 'rgba(148, 163, 184, 0.24)',
     tooltipText: '#f3f4f6',
     tooltipMuted: '#9ca3af',
     tooltipDivider: 'rgba(255, 255, 255, 0.08)',
-    tooltipShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
+    tooltipShadow: '0 14px 34px rgba(0, 0, 0, 0.5)',
     legend: '#9ca3af',
     line: '#60a5fa',
     areaTop: 'rgba(96, 165, 250, 0.26)',
@@ -236,7 +238,7 @@ function baseTooltip(unit, formatter) {
     borderColor: p.tooltipBorder,
     borderWidth: 1,
     padding: [8, 12],
-    extraCssText: `border-radius: 8px; box-shadow: ${p.tooltipShadow};`,
+    extraCssText: `${TOOLTIP_GLASS_CSS} box-shadow: ${p.tooltipShadow};`,
     textStyle: { color: p.tooltipText, fontSize: 12 },
     valueFormatter: v => `${formatter(Number(v) || 0)}${unit ? ' ' + unit : ''}`
   }
@@ -333,7 +335,7 @@ const tokChartOption = computed(() => {
       borderColor: p.tooltipBorder,
       borderWidth: 1,
       padding: [10, 12],
-      extraCssText: `border-radius: 8px; box-shadow: ${p.tooltipShadow}; min-width: 176px;`,
+      extraCssText: `${TOOLTIP_GLASS_CSS} box-shadow: ${p.tooltipShadow}; min-width: 176px;`,
       textStyle: { color: p.tooltipText, fontSize: 12 },
       formatter: params => {
         const idx = params?.[0]?.dataIndex
@@ -557,7 +559,7 @@ const tokChartOption = computed(() => {
             </div>
             <div class="h-1.5 overflow-hidden rounded-full bg-subtle">
               <div
-                class="topbar-fill h-full rounded-full bg-accent"
+                class="topbar-fill bar-fill h-full rounded-full bg-accent"
                 :style="{ width: (barsIn ? barWidth(k.count / topMax) : 0) + '%' }"
               />
             </div>

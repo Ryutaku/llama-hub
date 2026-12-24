@@ -130,7 +130,7 @@ function fmtShare(v) {
       </div>
     </div>
 
-    <div class="ui-card mb-4 p-3">
+    <div class="ui-card ui-filter mb-4 p-3">
       <div class="ui-toolbar">
         <div class="ui-seg" role="group" aria-label="快捷日期范围">
           <button
@@ -203,7 +203,7 @@ function fmtShare(v) {
               <div class="flex items-center gap-2">
                 <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-subtle">
                   <div
-                    class="h-full rounded-full bg-accent transition-all duration-300"
+                    class="bar-fill h-full rounded-full bg-accent transition-all duration-300"
                     :style="{ width: `${Math.max(MIN_BAR_PERCENT, i.share)}%` }"
                   />
                 </div>

@@ -10,52 +10,77 @@
 :root {
   color-scheme: light dark;
 
+  /* ---- 通透层（半透明表面 / 画布极光 / 柔光阴影） ----
+     glass 用于卡片、表格、弹层；glass-strong 用于会叠加内容的弹层，
+     保证多层半透明叠加后文字仍然清晰。 */
+
   /* ---- Light ---- */
-  --bg-canvas-light: #f7f8fa;
+  --bg-canvas-light: #f4f7fc;
   --bg-surface-light: #ffffff;
-  --bg-sidebar-light: #fbfcfd;
-  --bg-subtle-light: #f1f3f6;
-  --bg-hover-light: #f3f5f8;
-  --bg-input-light: #ffffff;
-  --border-default-light: #e4e7ec;
-  --border-subtle-light: #eef0f4;
-  --border-strong-light: #cfd6e0;
+  --bg-sidebar-light: rgba(255, 255, 255, 0.72);
+  --bg-subtle-light: rgba(15, 23, 42, 0.045);
+  --bg-hover-light: rgba(37, 99, 235, 0.06);
+  --bg-input-light: rgba(255, 255, 255, 0.72);
+  --bg-header-light: rgba(248, 250, 253, 0.88);
+  --surface-glass-light: rgba(255, 255, 255, 0.74);
+  --surface-glass-strong-light: rgba(255, 255, 255, 0.86);
+  --glass-blur-light: blur(14px);
+  --surface-edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-card-light: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 22px rgba(15, 23, 42, 0.05);
+  --shadow-pop-light: 0 16px 40px -20px rgba(15, 23, 42, 0.28), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --canvas-tint-light:
+    radial-gradient(1100px 560px at 14% -8%, rgba(37, 99, 235, 0.07), transparent 60%),
+    radial-gradient(900px 520px at 96% 0%, rgba(14, 165, 233, 0.055), transparent 58%);
+  --border-default-light: #dfe6f1;
+  --border-subtle-light: #eaf0f8;
+  --border-strong-light: #c6d2e2;
   --text-primary-light: #111827;
   --text-secondary-light: #4b5563;
   --text-muted-light: #6b7280;
   --accent-light: #2563eb;
   --accent-hover-light: #1d4ed8;
-  --accent-soft-light: rgba(37, 99, 235, 0.08);
+  --accent-soft-light: rgba(37, 99, 235, 0.1);
   --accent-contrast-light: #ffffff;
   --btn-primary-bg-light: #111827;
   --btn-primary-hover-light: #1f2937;
   --btn-primary-fg-light: #ffffff;
   --success-light: #15803d;
-  --success-bg-light: #ecfdf3;
-  --success-border-light: #bbf7d0;
+  --success-bg-light: rgba(21, 128, 61, 0.1);
+  --success-border-light: rgba(21, 128, 61, 0.22);
   --warning-light: #b45309;
-  --warning-bg-light: #fffbeb;
-  --warning-border-light: #fde68a;
+  --warning-bg-light: rgba(180, 83, 9, 0.1);
+  --warning-border-light: rgba(180, 83, 9, 0.24);
   --danger-light: #dc2626;
-  --danger-bg-light: #fef2f2;
-  --danger-border-light: #fecaca;
+  --danger-bg-light: rgba(220, 38, 38, 0.09);
+  --danger-border-light: rgba(220, 38, 38, 0.22);
   --info-light: #1d4ed8;
-  --info-bg-light: #eff6ff;
-  --info-border-light: #bfdbfe;
+  --info-bg-light: rgba(37, 99, 235, 0.1);
+  --info-border-light: rgba(37, 99, 235, 0.22);
   --code-bg-light: #111318;
   --code-fg-light: #e5e7eb;
   --code-border-light: #252833;
 
   /* ---- Dark ---- */
-  --bg-canvas-dark: #0c0d10;
+  --bg-canvas-dark: #07080b;
   --bg-surface-dark: #13151a;
-  --bg-sidebar-dark: #0f1115;
-  --bg-subtle-dark: #191c23;
-  --bg-hover-dark: #1d212a;
-  --bg-input-dark: #111318;
-  --border-default-dark: #252833;
-  --border-subtle-dark: #1c1f28;
-  --border-strong-dark: #353a49;
+  --bg-sidebar-dark: rgba(15, 17, 22, 0.72);
+  --bg-subtle-dark: rgba(148, 163, 184, 0.1);
+  --bg-hover-dark: rgba(148, 163, 184, 0.15);
+  --bg-input-dark: rgba(9, 10, 13, 0.66);
+  --bg-header-dark: rgba(19, 21, 26, 0.86);
+  --surface-glass-dark: rgba(19, 22, 30, 0.66);
+  --surface-glass-strong-dark: rgba(19, 22, 30, 0.86);
+  --glass-blur-dark: blur(16px);
+  --surface-edge-dark: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-card-dark: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 26px rgba(0, 0, 0, 0.32);
+  --shadow-pop-dark: 0 20px 44px -22px rgba(0, 0, 0, 0.66), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --canvas-tint-dark:
+    radial-gradient(880px 520px at 8% -10%, rgba(56, 189, 248, 0.13), transparent 62%),
+    radial-gradient(920px 560px at 96% -8%, rgba(45, 212, 191, 0.1), transparent 58%),
+    radial-gradient(760px 540px at 68% 108%, rgba(99, 102, 241, 0.1), transparent 64%);
+  --border-default-dark: rgba(148, 163, 184, 0.18);
+  --border-subtle-dark: rgba(148, 163, 184, 0.11);
+  --border-strong-dark: rgba(148, 163, 184, 0.3);
   --text-primary-dark: #f3f4f6;
   --text-secondary-dark: #a1a8b8;
   --text-muted-dark: #788092;
@@ -117,6 +142,14 @@
   --code-bg: var(--code-bg-light);
   --code-fg: var(--code-fg-light);
   --code-border: var(--code-border-light);
+  --bg-header: var(--bg-header-light);
+  --surface-glass: var(--surface-glass-light);
+  --surface-glass-strong: var(--surface-glass-strong-light);
+  --glass-blur: var(--glass-blur-light);
+  --surface-edge: var(--surface-edge-light);
+  --shadow-card: var(--shadow-card-light);
+  --shadow-pop: var(--shadow-pop-light);
+  --canvas-tint: var(--canvas-tint-light);
 }
 
 /* 系统偏好为深色时的回退（不支持 light-dark 的浏览器也正确） */
@@ -156,6 +189,14 @@
     --code-bg: var(--code-bg-dark);
     --code-fg: var(--code-fg-dark);
     --code-border: var(--code-border-dark);
+    --bg-header: var(--bg-header-dark);
+    --surface-glass: var(--surface-glass-dark);
+    --surface-glass-strong: var(--surface-glass-strong-dark);
+    --glass-blur: var(--glass-blur-dark);
+    --surface-edge: var(--surface-edge-dark);
+    --shadow-card: var(--shadow-card-dark);
+    --shadow-pop: var(--shadow-pop-dark);
+    --canvas-tint: var(--canvas-tint-dark);
   }
 }
 
@@ -196,6 +237,14 @@
   --code-bg: var(--code-bg-dark);
   --code-fg: var(--code-fg-dark);
   --code-border: var(--code-border-dark);
+  --bg-header: var(--bg-header-dark);
+  --surface-glass: var(--surface-glass-dark);
+  --surface-glass-strong: var(--surface-glass-strong-dark);
+  --glass-blur: var(--glass-blur-dark);
+  --surface-edge: var(--surface-edge-dark);
+  --shadow-card: var(--shadow-card-dark);
+  --shadow-pop: var(--shadow-pop-dark);
+  --canvas-tint: var(--canvas-tint-dark);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -234,6 +283,14 @@
   --code-bg: var(--code-bg-light);
   --code-fg: var(--code-fg-light);
   --code-border: var(--code-border-light);
+  --bg-header: var(--bg-header-light);
+  --surface-glass: var(--surface-glass-light);
+  --surface-glass-strong: var(--surface-glass-strong-light);
+  --glass-blur: var(--glass-blur-light);
+  --surface-edge: var(--surface-edge-light);
+  --shadow-card: var(--shadow-card-light);
+  --shadow-pop: var(--shadow-pop-light);
+  --canvas-tint: var(--canvas-tint-light);
 }
 
 /* 支持 light-dark() 的浏览器统一交给 color-scheme 解析 */
@@ -275,6 +332,14 @@
     --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
     --code-fg: light-dark(var(--code-fg-light), var(--code-fg-dark));
     --code-border: light-dark(var(--code-border-light), var(--code-border-dark));
+    --bg-header: light-dark(var(--bg-header-light), var(--bg-header-dark));
+    --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
+    --surface-glass-strong: light-dark(var(--surface-glass-strong-light), var(--surface-glass-strong-dark));
+    --glass-blur: light-dark(var(--glass-blur-light), var(--glass-blur-dark));
+    --surface-edge: light-dark(var(--surface-edge-light), var(--surface-edge-dark));
+    --shadow-card: light-dark(var(--shadow-card-light), var(--shadow-card-dark));
+    --shadow-pop: light-dark(var(--shadow-pop-light), var(--shadow-pop-dark));
+    --canvas-tint: light-dark(var(--canvas-tint-light), var(--canvas-tint-dark));
   }
 }
 
@@ -286,6 +351,9 @@
   --color-subtle: var(--bg-subtle);
   --color-hover: var(--bg-hover);
   --color-field: var(--bg-input);
+  --color-glass: var(--surface-glass);
+  --color-glass-strong: var(--surface-glass-strong);
+  --color-header: var(--bg-header);
   --color-line: var(--border-default);
   --color-line-subtle: var(--border-subtle);
   --color-line-strong: var(--border-strong);
@@ -339,6 +407,10 @@ body {
   min-height: 100vh;
   margin: 0;
   background-color: var(--bg-canvas);
+  /* 画布极光：固定在视口的柔和渐变，让半透明卡片透出底色，整体更通透 */
+  background-image: var(--canvas-tint);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -377,10 +449,12 @@ button[aria-disabled="true"] {
    全局 UI 类
    ========================================================= */
 .ui-card {
-  background: var(--bg-surface);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card), var(--surface-edge);
 }
 
 .ui-toolbar {
@@ -400,6 +474,7 @@ button[aria-disabled="true"] {
   background: var(--bg-input);
   border: 1px solid var(--border-default);
   border-radius: 8px;
+  box-shadow: inset 0 1px 2px rgb(16 24 40 / 0.03);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
@@ -456,7 +531,8 @@ button[aria-disabled="true"] {
   padding: 2px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  border-radius: 9px;
+  box-shadow: inset 0 1px 2px rgb(16 24 40 / 0.03);
 }
 
 .ui-seg-item {
@@ -484,14 +560,17 @@ button[aria-disabled="true"] {
   background: var(--bg-surface);
   color: var(--text-primary);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
+  box-shadow: 0 1px 3px rgb(16 24 40 / 0.1), var(--surface-edge);
 }
 
 .ui-table-wrap {
   overflow: auto;
-  background: var(--bg-surface);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card), var(--surface-edge);
 }
 
 .ui-table-wrap:focus-visible {
@@ -522,7 +601,9 @@ button[aria-disabled="true"] {
 
 .ui-table th {
   padding: 9px 12px;
-  background: var(--bg-subtle);
+  background: var(--bg-header);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
@@ -546,7 +627,7 @@ button[aria-disabled="true"] {
 }
 
 .ui-table tbody tr:hover {
-  background: var(--bg-hover);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 
 .ui-code-block {
@@ -556,7 +637,7 @@ button[aria-disabled="true"] {
   background: var(--code-bg);
   color: var(--code-fg);
   border: 1px solid var(--code-border);
-  border-radius: 8px;
+  border-radius: 10px;
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.6;
@@ -566,6 +647,32 @@ button[aria-disabled="true"] {
 
 .tnum {
   font-variant-numeric: tabular-nums;
+}
+
+/* 主按钮微光：叠加在 bg-primary / bg-accent 上的竖向渐变 + 顶部高光 */
+.btn-sheen {
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.16),
+    rgb(255 255 255 / 0.02)
+  );
+  box-shadow: 0 1px 2px rgb(9 14 23 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+/* 进度条填充：由强调色渐隐到本色，比单色更轻更透 */
+.bar-fill {
+  background-image: linear-gradient(
+    90deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 52%, var(--bg-surface))
+  );
+}
+
+/* 筛选工具条卡片：backdrop-filter 会创建层叠上下文，
+   内含日期面板等浮层的这一张需要压过后面的表格卡片 */
+.ui-filter {
+  position: relative;
+  z-index: 20;
 }
 
 /* =========================================================
