@@ -179,9 +179,9 @@ function onPointerUp(event) {
 }
 
 .ui-dialog::backdrop {
-  background: rgb(6 10 16 / 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgb(26 39 59 / 0.34);
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
 }
 
 .ui-dialog-panel {
@@ -194,8 +194,8 @@ function onPointerUp(event) {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  border-radius: 16px;
-  box-shadow: var(--shadow-pop), var(--surface-edge);
+  border-radius: 18px;
+  box-shadow: 0 28px 72px -30px rgba(15, 23, 42, 0.38), 0 8px 24px rgba(15, 23, 42, 0.1), var(--surface-edge);
   animation: ui-dialog-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -204,7 +204,7 @@ function onPointerUp(event) {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px 14px;
+  padding: 20px 22px 16px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -244,7 +244,7 @@ function onPointerUp(event) {
 }
 
 .ui-dialog-body {
-  padding: 18px 20px;
+  padding: 20px 22px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -255,7 +255,7 @@ function onPointerUp(event) {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 13px 20px;
+  padding: 14px 22px;
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
 }
