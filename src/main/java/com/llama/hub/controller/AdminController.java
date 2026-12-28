@@ -12,6 +12,7 @@ import com.llama.hub.model.DashboardInfo;
 import com.llama.hub.model.KeyCreateResult;
 import com.llama.hub.model.KeyInfo;
 import com.llama.hub.model.KeyUpdateCommand;
+import com.llama.hub.model.LogDetailSettingInfo;
 import com.llama.hub.model.PageResult;
 import com.llama.hub.model.RevealResult;
 import com.llama.hub.model.UpstreamHealthInfo;
@@ -19,6 +20,7 @@ import com.llama.hub.model.UpstreamStatusInfo;
 import com.llama.hub.model.UsageStatsInfo;
 import com.llama.hub.service.AuditService;
 import com.llama.hub.service.KeyService;
+import com.llama.hub.service.SettingService;
 import com.llama.hub.service.StatsService;
 import com.llama.hub.service.UpstreamHealthService;
 import org.springframework.http.HttpHeaders;
@@ -46,16 +48,19 @@ public class AdminController {
     private final AuditService auditService;
     private final CallLogMapper callLogMapper;
     private final AuditLogMapper auditLogMapper;
+    private final SettingService settingService;
 
     public AdminController(KeyService keyService, StatsService statsService,
                            UpstreamHealthService healthService, AuditService auditService,
-                           CallLogMapper callLogMapper, AuditLogMapper auditLogMapper) {
+                           CallLogMapper callLogMapper, AuditLogMapper auditLogMapper,
+                           SettingService settingService) {
         this.keyService = keyService;
         this.statsService = statsService;
         this.healthService = healthService;
         this.auditService = auditService;
         this.callLogMapper = callLogMapper;
         this.auditLogMapper = auditLogMapper;
+        this.settingService = settingService;
     }
 
     // ---------- dashboard ----------
@@ -260,6 +265,24 @@ public class AdminController {
         headers.setContentType(new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8));
         headers.setContentDispositionFormData("attachment", filename);
         return ResponseEntity.ok().headers(headers).body(body);
+    }
+
+    // ---------- settings ----------
+
+    /** 「详细记录问答」开关：开启后 call_log 记录问题原文（question）与回答原文（answer），即时生效免重启 */
+    @GetMapping("/api/admin/settings/log-detail")
+    public LogDetailSettingInfo logDetailSetting() {
+        return settingService.getLogDetailSetting();
+    }
+
+    @PutMapping("/api/admin/settings/log-detail")
+    public LogDetailSettingInfo updateLogDetailSetting(@RequestBody Map<String, Object> body,
+                                                       HttpServletRequest request) {
+        boolean enabled = Boolean.TRUE.equals(toBool(body.get("enabled")));
+        LogDetailSettingInfo updated = settingService.setLogDetailEnabled(enabled);
+        auditService.record(username(request), "LOG_DETAIL_UPDATE", "log.detail-enabled",
+                "enabled: " + enabled, request.getRemoteAddr());
+        return updated;
     }
 
     // ---------- audit logs ----------

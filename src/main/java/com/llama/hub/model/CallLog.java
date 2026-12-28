@@ -25,4 +25,6 @@ public class CallLog {
     private String errorMsg;
     private String requestBody;
     private String responseBody;
+    private String question;
+    private String answer;
 }

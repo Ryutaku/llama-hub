@@ -3,8 +3,10 @@ package com.llama.hub.responses;
 import com.llama.hub.filter.ApiKeyAuthFilter;
 import com.llama.hub.model.ApiKey;
 import com.llama.hub.service.CallRecorder;
+import com.llama.hub.service.SettingService;
 import com.llama.hub.service.UpstreamRouter;
 import com.llama.hub.service.UpstreamRouter.Upstream;
+import com.llama.hub.util.ContentExtractor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -52,17 +54,22 @@ public class ResponsesProxyService {
     private final CallRecorder callRecorder;
     private final ResponsesAdapter adapter;
     private final UpstreamRouter upstreamRouter;
+    private final SettingService settingService;
+    private final ContentExtractor contentExtractor;
 
     @Value("${gateway.log.body-enabled:false}")
     private boolean bodyEnabled;
 
     public ResponsesProxyService(WebClient.Builder webClientBuilder, ObjectMapper objectMapper,
-                                 CallRecorder callRecorder, ResponsesAdapter adapter, UpstreamRouter upstreamRouter) {
+                                 CallRecorder callRecorder, ResponsesAdapter adapter, UpstreamRouter upstreamRouter,
+                                 SettingService settingService, ContentExtractor contentExtractor) {
         this.webClient = webClientBuilder.build();
         this.objectMapper = objectMapper;
         this.callRecorder = callRecorder;
         this.adapter = adapter;
         this.upstreamRouter = upstreamRouter;
+        this.settingService = settingService;
+        this.contentExtractor = contentExtractor;
     }
 
     public CompletableFuture<Void> handle(HttpServletRequest req, HttpServletResponse resp) {
@@ -74,21 +81,27 @@ public class ResponsesProxyService {
         byte[] responsesBody = readAllSafely(req);
         String requestBodyStr = bodyEnabled ? truncate(new String(responsesBody, StandardCharsets.UTF_8), 2000) : null;
         String model = extractModel(responsesBody);
+        // 详细记录问答（动态开关，即时生效）
+        boolean detailEnabled = settingService.isLogDetailEnabled();
 
         ResponsesAdapter.PreparedChatRequest prepared;
         try {
             prepared = adapter.toChatRequest(responsesBody);
         } catch (ResponsesAdapter.BadRequestException e) {
             writeError(resp, 400, e.getMessage(), "invalid_request_error");
-            callRecorder.record(apiKey, requestId, endpoint, model, requestBodyStr,
+            callRecorder.record(apiKey, requestId, endpoint, model, requestBodyStr, null, null,
                     startedAt, 400, e.getMessage(), null, null);
             return CompletableFuture.completedFuture(null);
         }
+        // 问题从转换后的 chat 请求抽取（input 已归一为 messages）
+        String question = detailEnabled ? contentExtractor.extractQuestion(prepared.body) : null;
+        StringBuilder answerBuf = detailEnabled ? new StringBuilder() : null;
 
         AtomicReference<Integer> statusRef = new AtomicReference<>(502);
         AtomicReference<String> errorRef = new AtomicReference<>("upstream unreachable");
         AtomicReference<String> usageSourceRef = new AtomicReference<>(null);
         AtomicReference<String> responseBodyRef = new AtomicReference<>(null);
+        AtomicReference<String> answerRef = new AtomicReference<>(null);
 
         Upstream upstream = upstreamRouter.resolve(model);
         WebClient.RequestBodySpec bodySpec = webClient.post().uri(upstream.url() + "/v1/chat/completions")
@@ -99,7 +112,7 @@ public class ResponsesProxyService {
 
         Mono<Void> responseMono = bodySpec.bodyValue(prepared.body)
                 .exchangeToMono(cr -> handleResponse(cr, resp, statusRef, errorRef, usageSourceRef, responseBodyRef,
-                        model, prepared.toolsByChatName));
+                        answerRef, answerBuf, model, prepared.toolsByChatName));
 
         return responseMono
                 .onErrorResume(e -> Mono.fromRunnable(() -> {
@@ -110,21 +123,31 @@ public class ResponsesProxyService {
                     }
                 }))
                 .doFinally(signal -> callRecorder.record(apiKey, requestId, endpoint, model, requestBodyStr,
+                        question, resolveAnswer(answerRef.get(), answerBuf),
                         startedAt, statusRef.get(), errorRef.get(), usageSourceRef.get(), responseBodyRef.get()))
                 .then()
                 .toFuture();
     }
 
+    /** 流式答案取自 answerBuf 的拼接结果；非流式在 handleResponse 直接写 answerRef */
+    private String resolveAnswer(String answerFromResponse, StringBuilder answerBuf) {
+        if (answerFromResponse != null) {
+            return answerFromResponse;
+        }
+        return answerBuf != null && !answerBuf.isEmpty() ? answerBuf.toString() : null;
+    }
+
     private Mono<Void> handleResponse(ClientResponse cr, HttpServletResponse resp,
                                       AtomicReference<Integer> statusRef, AtomicReference<String> errorRef,
                                       AtomicReference<String> usageSourceRef, AtomicReference<String> responseBodyRef,
+                                      AtomicReference<String> answerRef, StringBuilder answerBuf,
                                       String model, Map<String, ResponsesAdapter.ToolDescriptor> toolsByChatName) {
         int upstreamStatus = cr.statusCode().value();
         String contentType = cr.headers().contentType().map(Object::toString).orElse("");
         boolean streaming = contentType.contains("ndjson") || contentType.contains("event-stream");
 
         if (streaming) {
-            return handleStreaming(cr, resp, statusRef, errorRef, usageSourceRef, model, toolsByChatName);
+            return handleStreaming(cr, resp, statusRef, errorRef, usageSourceRef, answerBuf, model, toolsByChatName);
         }
 
         return cr.bodyToMono(byte[].class)
@@ -142,6 +165,10 @@ public class ResponsesProxyService {
                     final String converted;
                     try {
                         JsonNode chatResp = objectMapper.readTree(body);
+                        // answerBuf 非 null 即详细记录开启：从 chat 响应抽取回答原文
+                        if (answerBuf != null) {
+                            answerRef.set(contentExtractor.extractAnswer(chatResp));
+                        }
                         converted = adapter.toResponsesResponse(chatResp, model, toolsByChatName).toString();
                     } catch (Exception e) {
                         String message = "invalid chat response from upstream: " + describeError(e);
@@ -171,7 +198,8 @@ public class ResponsesProxyService {
 
     private Mono<Void> handleStreaming(ClientResponse cr, HttpServletResponse resp,
                                        AtomicReference<Integer> statusRef, AtomicReference<String> errorRef,
-                                       AtomicReference<String> usageSourceRef, String model,
+                                       AtomicReference<String> usageSourceRef, StringBuilder answerBuf,
+                                       String model,
                                        Map<String, ResponsesAdapter.ToolDescriptor> toolsByChatName) {
         int upstreamStatus = cr.statusCode().value();
         // 上游流式建连即非 2xx：读完整 body 原样透传
@@ -229,7 +257,7 @@ public class ResponsesProxyService {
                                 if (line.endsWith("\r")) {
                                     line = line.substring(0, line.length() - 1);
                                 }
-                                collectStreamLine(line, translator, events, usageSourceRef, upstreamDone);
+                                collectStreamLine(line, translator, events, usageSourceRef, upstreamDone, answerBuf);
                             }
                         }
                         if (start < data.length) {
@@ -250,7 +278,7 @@ public class ResponsesProxyService {
                         if (rest.length > 0) {
                             StringBuilder events = new StringBuilder();
                             collectStreamLine(new String(rest, StandardCharsets.UTF_8), translator, events,
-                                    usageSourceRef, upstreamDone);
+                                    usageSourceRef, upstreamDone, answerBuf);
                             if (!events.isEmpty()) {
                                 sink.write(adapter.utf8(events.toString()));
                             }
@@ -289,6 +317,13 @@ public class ResponsesProxyService {
     void collectStreamLine(String line, ResponsesAdapter.StreamTranslator translator,
                            StringBuilder events, AtomicReference<String> usageSourceRef,
                            AtomicBoolean upstreamDone) {
+        collectStreamLine(line, translator, events, usageSourceRef, upstreamDone, null);
+    }
+
+    /** 处理上游 chat SSE 的一行；answerBuf 非 null（详细记录开启）时同步拼接回答增量 */
+    void collectStreamLine(String line, ResponsesAdapter.StreamTranslator translator,
+                           StringBuilder events, AtomicReference<String> usageSourceRef,
+                           AtomicBoolean upstreamDone, StringBuilder answerBuf) {
         if (!line.startsWith("data:")) {
             return;
         }
@@ -304,6 +339,7 @@ public class ResponsesProxyService {
         if (payload.contains("\"usage\"") || payload.contains("\"timings\"")) {
             usageSourceRef.set(line);
         }
+        contentExtractor.appendAnswerDelta(line, answerBuf, CallRecorder.ANSWER_MAX);
         events.append(translator.onChunk(payload));
     }
 

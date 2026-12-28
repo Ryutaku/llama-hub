@@ -48,6 +48,8 @@ const loading = ref(false)
 const error = ref('')
 const expanded = ref(null)
 const exporting = ref(false)
+const detailSetting = ref({ enabled: false, updatedAt: null })
+const detailSaving = ref(false)
 
 const filterKey = ref('')
 const filterModel = ref('')
@@ -109,10 +111,32 @@ async function loadModels() {
   }
 }
 
+async function loadDetailSetting() {
+  try {
+    detailSetting.value = await api.logDetailSetting()
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+async function toggleDetail() {
+  if (detailSaving.value) return
+  detailSaving.value = true
+  const next = !detailSetting.value.enabled
+  try {
+    detailSetting.value = await api.updateLogDetailSetting(next)
+    toast(next ? '已开启详细记录问答，此后新调用将记录问题与回答' : '已关闭详细记录问答', 'success')
+  } catch (e) {
+    toast(e.message, 'error')
+  }
+  detailSaving.value = false
+}
+
 onMounted(() => {
   load()
   loadKeys()
   loadModels()
+  loadDetailSetting()
 })
 
 function search() {
@@ -179,6 +203,21 @@ function toggle(row) {
       description="查询代理请求明细、Token 消耗、耗时与请求响应正文"
     >
       <template #actions>
+        <button
+          type="button"
+          class="ui-logswitch"
+          :class="{ 'ui-logswitch-on': detailSetting.enabled }"
+          role="switch"
+          :aria-checked="detailSetting.enabled"
+          :disabled="detailSaving"
+          :title="detailSetting.enabled
+            ? '详细记录问答：开 — 新调用将记录问题原文与回答原文（含流式回答），即时生效'
+            : '详细记录问答：关 — 日志只记录用量指标，不记录问答内容'"
+          @click="toggleDetail"
+        >
+          <span class="ui-logswitch-track" aria-hidden="true"><span class="ui-logswitch-knob"></span></span>
+          <span class="whitespace-nowrap">{{ detailSaving ? '保存中…' : '详细记录问答' }}</span>
+        </button>
         <AppButton
           variant="secondary"
           :loading="exporting"
@@ -294,6 +333,15 @@ function toggle(row) {
                     <span class="break-all font-mono">{{ l.errorMsg }}</span>
                   </div>
 
+                  <div v-if="l.question">
+                    <div class="mb-1 text-[11px] font-medium text-ink-muted">问题</div>
+                    <pre class="ui-code-block max-h-56">{{ l.question }}</pre>
+                  </div>
+                  <div v-if="l.answer">
+                    <div class="mb-1 text-[11px] font-medium text-ink-muted">回答</div>
+                    <pre class="ui-code-block max-h-56">{{ l.answer }}</pre>
+                  </div>
+
                   <div v-if="l.requestBody">
                     <div class="mb-1 text-[11px] font-medium text-ink-muted">请求体</div>
                     <pre class="ui-code-block max-h-56">{{ l.requestBody }}</pre>
@@ -302,8 +350,8 @@ function toggle(row) {
                     <div class="mb-1 text-[11px] font-medium text-ink-muted">响应体</div>
                     <pre class="ui-code-block max-h-56">{{ l.responseBody }}</pre>
                   </div>
-                  <div v-if="!l.requestBody && !l.responseBody && !l.errorMsg" class="text-[12px] text-ink-muted">
-                    未记录请求体/响应体（可在 application.yml 开启 gateway.log.body-enabled）
+                  <div v-if="!l.question && !l.answer && !l.requestBody && !l.responseBody && !l.errorMsg" class="text-[12px] text-ink-muted">
+                    未记录问答内容（打开页面顶部「详细记录问答」开关后，新调用将记录问题与回答原文）
                   </div>
                 </div>
               </td>
@@ -320,5 +368,54 @@ function toggle(row) {
 <style scoped>
 :deep(th.text-right) {
   text-align: right;
+}
+
+/* 详细记录问答开关（GitHub Light 风格 pill + 滑轨） */
+.ui-logswitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.ui-logswitch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ui-logswitch-track {
+  display: inline-flex;
+  align-items: center;
+  width: 28px;
+  height: 16px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--border-default);
+  transition: background 0.15s;
+}
+.ui-logswitch-knob {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  transition: transform 0.15s;
+}
+.ui-logswitch-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ui-logswitch-on .ui-logswitch-track {
+  background: var(--accent);
+}
+.ui-logswitch-on .ui-logswitch-knob {
+  transform: translateX(12px);
 }
 </style>

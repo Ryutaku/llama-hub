@@ -22,6 +22,10 @@ import java.time.temporal.ChronoUnit;
 @Slf4j
 public class CallRecorder {
 
+    /** 问答明细截断上限（详细记录开关开启时生效） */
+    public static final int QUESTION_MAX = 4000;
+    public static final int ANSWER_MAX = 16000;
+
     private final ObjectMapper objectMapper;
     private final ApiKeyMapper apiKeyMapper;
     private final CallLogMapper callLogMapper;
@@ -33,7 +37,8 @@ public class CallRecorder {
     }
 
     public void record(ApiKey apiKey, String requestId, String endpoint, String model,
-                       String requestBodyStr, LocalDateTime startedAt, int status, String errorMsg,
+                       String requestBodyStr, String question, String answer,
+                       LocalDateTime startedAt, int status, String errorMsg,
                        String usageSource, String responseBodyStr) {
         try {
             Usage usage = parseUsage(usageSource);
@@ -52,6 +57,8 @@ public class CallRecorder {
             callLog.setErrorMsg(truncate(errorMsg, 500));
             callLog.setRequestBody(requestBodyStr);
             callLog.setResponseBody(responseBodyStr);
+            callLog.setQuestion(truncate(question, QUESTION_MAX));
+            callLog.setAnswer(truncate(answer, ANSWER_MAX));
             if (usage != null) {
                 callLog.setPromptTokens(usage.prompt);
                 callLog.setCompletionTokens(usage.completion);

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.llama.hub.mapper.SettingMapper">
+
+    <select id="findByName" resultType="com.llama.hub.model.GatewaySetting">
+        <![CDATA[
+        SELECT id, name, setting_value, updated_at
+        FROM t_gateway_setting
+        WHERE name = #{name}
+        ]]>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        <![CDATA[
+        INSERT INTO t_gateway_setting (name, setting_value, updated_at)
+        VALUES (#{name}, #{settingValue}, #{updatedAt})
+        ]]>
+    </insert>
+
+    <update id="updateValue">
+        <![CDATA[
+        UPDATE t_gateway_setting
+        SET setting_value = #{value}, updated_at = #{updatedAt}
+        WHERE name = #{name}
+        ]]>
+    </update>
+
+</mapper>

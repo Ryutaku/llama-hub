@@ -27,6 +27,7 @@ llama-hub（目录名 llama-hub，artifact 名 llama-hub）是 185 模型服务�
 - 日志：`logs/llama-hub.log`
 - 可配置项在 `resources/application.yml` 的 `gateway.*` 段：`upstream`、`upstream-api-key`、`model-routes`（每条 `models` + `upstream` + `upstream-api-key`）——这三项现为启动种子，路由与默认上游以库表为准、在管理界面维护；`key.encryption-key`（建议环境变量覆盖）、`log.retention-days`、`log.body-enabled`、`admin.allowed-ips`
 - 路由管理接口：`/api/admin/routes`（GET/POST/PUT/DELETE）、`/api/admin/routes/{id}/test`、`/api/admin/default-upstream`（PUT）、`/api/admin/upstream/statuses`（全上游健康列表）；上游 Key 响应只回显掩码
+- 详细记录问答：动态开关存库表 `t_gateway_setting`（`log.detail-enabled`，`log.body-enabled` 为启动种子），接口 `/api/admin/settings/log-detail`（GET/PUT），管理界面日志页顶部切换即时生效；开启后 `call_log.question/answer` 记录提问与回答原文（流式回答逐块拼接）
 
 ## 包与模块约定
 

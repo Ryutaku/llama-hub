@@ -102,9 +102,16 @@
 
 **请求/响应体记录**：
 
-- 开关：`gateway.log.body-enabled`，默认 `false`
+- 静态开关：`gateway.log.body-enabled`，默认 `false`
 - 开启后非流式请求记录截断后的请求体/响应体（各 2000 字符），用于排障
 - 流式（SSE）响应不记录响应体，只记录 usage 统计
+
+**详细记录问答（动态开关）**：
+
+- 开关存库表 `t_gateway_setting` 的 `log.detail-enabled`，调用日志页顶部切换，即时生效免重启；启动时以 `gateway.log.body-enabled` 为种子导入一次
+- 开启后 `call_log` 记录 `question`（请求中最后一条 user 消息原文，截断 4000 字符）与 `answer`（回答原文，流式逐块拼接，截断 16000 字符），chat/completions、Anthropic messages、/v1/responses 均支持
+- 关闭后保持现状：不记录问答内容
+- 接口：`GET/PUT /api/admin/settings/log-detail`，修改写审计日志（LOG_DETAIL_UPDATE）
 
 **日志导出**：
 
@@ -205,7 +212,9 @@ CREATE TABLE call_log (
     status_code       INT,
     error_msg         VARCHAR(500),
     request_body      TEXT NULL,                  -- 开关开启时记录，截断 2000 字符
-    response_body     TEXT NULL                   -- 开关开启时记录，截断 2000 字符
+    response_body     TEXT NULL,                  -- 开关开启时记录，截断 2000 字符
+    question          TEXT NULL,                  -- 详细记录问答开启时：用户最后一条提问原文，截断 4000 字符
+    answer            TEXT NULL                   -- 详细记录问答开启时：回答原文（流式逐块拼接），截断 16000 字符
 );
 
 CREATE TABLE admin_user (
@@ -229,6 +238,14 @@ CREATE TABLE audit_log (
 CREATE INDEX idx_call_log_key_id ON call_log(key_id, started_at DESC);
 CREATE INDEX idx_call_log_time ON call_log(started_at DESC);
 CREATE INDEX idx_audit_log_time ON audit_log(created_at DESC);
+
+-- 动态设置键值表（管理界面修改、即时生效免重启）；log.detail-enabled = 详细记录问答开关
+CREATE TABLE t_gateway_setting (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name          VARCHAR(100) NOT NULL UNIQUE,
+    setting_value VARCHAR(500) NOT NULL,           -- value 是 H2 保留字，列名用 setting_value
+    updated_at    TIMESTAMP NOT NULL
+);
 ```
 
 ## API 设计
@@ -325,7 +342,7 @@ mvn spring-boot:run                           # 注意 static/ 不进 target/cla
 --server.port=18443
 --GATEWAY_ADMIN_INITIAL_PASSWORD=xxxxx   # 可选，仅首次初始化生效，之后以库里为准
 --gateway.log.retention-days=90
---gateway.log.body-enabled=false         # 请求/响应体记录，排障时开启
+--gateway.log.body-enabled=false         # 请求/响应体记录，排障时开启（也是「详细记录问答」动态开关的启动种子）
 --gateway.admin.allowed-ips=             # 管理端 IP 白名单（CIDR），空 = 不限制
 
 # nginx 反向代理（对外端口 9090）

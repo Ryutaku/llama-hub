@@ -30,18 +30,18 @@
     <sql id="allColumns">
         id, key_id, key_name, request_id, endpoint, model, prompt_tokens, completion_tokens,
         total_tokens, cached_tokens, cache_hit_rate, tokens_per_sec, started_at, duration_ms,
-        status_code, error_msg, request_body, response_body
+        status_code, error_msg, request_body, response_body, question, answer
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO call_log (key_id, key_name, request_id, endpoint, model, prompt_tokens,
                               completion_tokens, total_tokens, cached_tokens, cache_hit_rate,
                               tokens_per_sec, started_at, duration_ms, status_code, error_msg,
-                              request_body, response_body)
+                              request_body, response_body, question, answer)
         VALUES (#{keyId}, #{keyName}, #{requestId}, #{endpoint}, #{model}, #{promptTokens},
                 #{completionTokens}, #{totalTokens}, #{cachedTokens}, #{cacheHitRate},
                 #{tokensPerSec}, #{startedAt}, #{durationMs}, #{statusCode}, #{errorMsg},
-                #{requestBody}, #{responseBody})
+                #{requestBody}, #{responseBody}, #{question}, #{answer})
     </insert>
 
     <select id="selectList" resultType="com.llama.hub.model.CallLog">

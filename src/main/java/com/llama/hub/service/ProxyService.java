@@ -3,6 +3,7 @@ package com.llama.hub.service;
 import lombok.extern.slf4j.Slf4j;
 import com.llama.hub.model.ApiKey;
 import com.llama.hub.service.UpstreamRouter.Upstream;
+import com.llama.hub.util.ContentExtractor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,16 +50,21 @@ public class ProxyService {
     private final ObjectMapper objectMapper;
     private final CallRecorder callRecorder;
     private final UpstreamRouter upstreamRouter;
+    private final SettingService settingService;
+    private final ContentExtractor contentExtractor;
 
     @Value("${gateway.log.body-enabled:false}")
     private boolean bodyEnabled;
 
     public ProxyService(WebClient.Builder webClientBuilder, ObjectMapper objectMapper,
-                        CallRecorder callRecorder, UpstreamRouter upstreamRouter) {
+                        CallRecorder callRecorder, UpstreamRouter upstreamRouter,
+                        SettingService settingService, ContentExtractor contentExtractor) {
         this.webClient = webClientBuilder.build();
         this.objectMapper = objectMapper;
         this.callRecorder = callRecorder;
         this.upstreamRouter = upstreamRouter;
+        this.settingService = settingService;
+        this.contentExtractor = contentExtractor;
     }
 
     public CompletableFuture<Void> proxy(HttpServletRequest req, HttpServletResponse resp) {
@@ -72,6 +78,10 @@ public class ProxyService {
             requestBody = injectStreamOptions(requestBody, endpoint);
         }
         String requestBodyStr = bodyEnabled ? truncate(new String(requestBody, StandardCharsets.UTF_8), 2000) : null;
+        // 详细记录问答（动态开关，即时生效）：问题原文 + 回答原文（流式逐块拼接）
+        boolean detailEnabled = settingService.isLogDetailEnabled();
+        String question = detailEnabled ? contentExtractor.extractQuestion(requestBody) : null;
+        StringBuilder answerBuf = detailEnabled ? new StringBuilder() : null;
         HttpMethod method;
         try {
             method = HttpMethod.valueOf(req.getMethod());
@@ -89,6 +99,7 @@ public class ProxyService {
         AtomicReference<String> errorRef = new AtomicReference<>("upstream unreachable");
         AtomicReference<String> latestChunk = new AtomicReference<>("");
         AtomicReference<String> responseBodyRef = new AtomicReference<>(null);
+        AtomicReference<String> answerRef = new AtomicReference<>(null);
         AtomicReference<Integer> anthropicInputTokensRef = new AtomicReference<>(null);
         AtomicReference<Integer> anthropicCachedTokensRef = new AtomicReference<>(null);
 
@@ -103,7 +114,8 @@ public class ProxyService {
                     });
             WebClient.RequestHeadersSpec<?> requestSpec = requestBody.length == 0 ? bodySpec : bodySpec.bodyValue(requestBody);
             responseMono = requestSpec
-                    .exchangeToMono(cr -> handleResponse(cr, resp, statusRef, errorRef, latestChunk, responseBodyRef, anthropicInputTokensRef, anthropicCachedTokensRef));
+                    .exchangeToMono(cr -> handleResponse(cr, resp, statusRef, errorRef, latestChunk, responseBodyRef,
+                            answerRef, answerBuf, anthropicInputTokensRef, anthropicCachedTokensRef));
         }
 
         return responseMono
@@ -115,9 +127,18 @@ public class ProxyService {
                     statusRef.set(502);
                 }))
                 .doFinally(signal -> callRecorder.record(apiKey, requestId, endpoint, requestedModel, requestBodyStr,
+                        question, resolveAnswer(answerRef.get(), answerBuf),
                         startedAt, statusRef.get(), errorRef.get(), latestChunk.get(), responseBodyRef.get()))
                 .then()
                 .toFuture();
+    }
+
+    /** 流式答案取自 answerBuf 的拼接结果；非流式在 handleResponse 直接写 answerRef */
+    private String resolveAnswer(String answerFromResponse, StringBuilder answerBuf) {
+        if (answerFromResponse != null) {
+            return answerFromResponse;
+        }
+        return answerBuf != null && !answerBuf.isEmpty() ? answerBuf.toString() : null;
     }
 
     private Mono<Void> listModels(HttpServletRequest req, HttpServletResponse resp,
@@ -173,6 +194,7 @@ public class ProxyService {
     private Mono<Void> handleResponse(ClientResponse cr, HttpServletResponse resp,
                                       AtomicReference<Integer> statusRef, AtomicReference<String> errorRef,
                                       AtomicReference<String> latestChunk, AtomicReference<String> responseBodyRef,
+                                      AtomicReference<String> answerRef, StringBuilder answerBuf,
                                       AtomicReference<Integer> anthropicInputTokensRef,
                                       AtomicReference<Integer> anthropicCachedTokensRef) {
         int upstreamStatus = cr.statusCode().value();
@@ -201,6 +223,7 @@ public class ProxyService {
                                         if (line.endsWith("\r")) {
                                             line = line.substring(0, line.length() - 1);
                                         }
+                                        contentExtractor.appendAnswerDelta(line, answerBuf, CallRecorder.ANSWER_MAX);
                                         String processed = processStreamLine(line, anthropicInputTokensRef, anthropicCachedTokensRef);
                                         if (processed.contains("\"usage\"") || processed.contains("\"timings\"")) {
                                             latestChunk.set(processed);
@@ -222,6 +245,7 @@ public class ProxyService {
                                 byte[] rest = pending.toByteArray();
                                 if (rest.length > 0) {
                                     String line = new String(rest, StandardCharsets.UTF_8);
+                                    contentExtractor.appendAnswerDelta(line, answerBuf, CallRecorder.ANSWER_MAX);
                                     out.write(processStreamLine(line, anthropicInputTokensRef, anthropicCachedTokensRef).getBytes(StandardCharsets.UTF_8));
                                     out.flush();
                                 }
@@ -255,6 +279,10 @@ public class ProxyService {
                         }
                         latestChunk.set(text);
                         responseBodyRef.set(bodyEnabled ? truncate(text, 2000) : null);
+                        // answerBuf 非 null 即详细记录开启；失败响应不抽取回答
+                        if (answerBuf != null && upstreamStatus < 400) {
+                            answerRef.set(contentExtractor.extractAnswer(text));
+                        }
                         statusRef.set(upstreamStatus);
                         errorRef.set(upstreamStatus >= 400 ? truncate(text, 500) : null);
                         return text;

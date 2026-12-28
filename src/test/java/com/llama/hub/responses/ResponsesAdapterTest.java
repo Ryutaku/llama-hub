@@ -3,6 +3,7 @@ package com.llama.hub.responses;
 import com.llama.hub.config.GatewayProperties;
 import com.llama.hub.service.CallRecorder;
 import com.llama.hub.service.UpstreamRouter;
+import com.llama.hub.util.ContentExtractor;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.reactive.function.client.WebClient;
 import tools.jackson.databind.JsonNode;
@@ -242,7 +243,8 @@ class ResponsesAdapterTest {
     void upstreamDoneLineIsTheOnlyNormalStreamingTerminalSignal() {
         CallRecorder recorder = new CallRecorder(objectMapper, null, null);
         ResponsesProxyService proxy = new ResponsesProxyService(
-                WebClient.builder(), objectMapper, recorder, adapter, new UpstreamRouter(new GatewayProperties()));
+                WebClient.builder(), objectMapper, recorder, adapter,
+                new UpstreamRouter(new GatewayProperties()), null, new ContentExtractor(objectMapper));
         ResponsesAdapter.StreamTranslator translator = adapter.new StreamTranslator("model", Map.of());
         StringBuilder events = new StringBuilder(translator.start());
         AtomicReference<String> usageSource = new AtomicReference<>(
