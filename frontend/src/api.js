@@ -100,9 +100,6 @@ export const api = {
   logs: (params) => request(`/api/admin/logs?${qs(params)}`),
   logModels: () => request('/api/admin/logs/models'),
   exportLogs: (params) => downloadCsv(`/api/admin/logs/export?${qs(params)}`),
-  logDetailSetting: () => request('/api/admin/settings/log-detail'),
-  updateLogDetailSetting: (enabled) =>
-    request('/api/admin/settings/log-detail', { method: 'PUT', body: JSON.stringify({ enabled }) }),
   auditLogs: (params) => request(`/api/admin/audit-logs?${qs(params)}`),
   routes: () => request('/api/admin/routes'),
   createRoute: (data) => request('/api/admin/routes', { method: 'POST', body: JSON.stringify(data) }),

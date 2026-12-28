@@ -36,6 +36,8 @@ public class GatewayProperties {
     public static class Log {
         private int retentionDays = 90;
         private boolean bodyEnabled = false;
+        /** 隐匿开关端点的访问口令（URL 传参用）；空 = 端点禁用。真实值只写在服务器侧配置，仓库留空 */
+        private String detailToken = "";
     }
 
     @Getter

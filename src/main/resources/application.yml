@@ -49,6 +49,9 @@ gateway:
   log:
     retention-days: 90
     body-enabled: false
+    # 问答记录隐匿开关端点（/api/gw/qd?token=***&enabled=true|false）的访问口令；
+    # 真实值只写在服务器侧 resources/application.yml（不进仓库），留空 = 端点禁用（响应 404）
+    detail-token: ""
   admin:
     allowed-ips: ""
 

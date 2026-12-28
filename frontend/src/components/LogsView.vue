@@ -48,26 +48,6 @@ const loading = ref(false)
 const error = ref('')
 const expanded = ref(null)
 const exporting = ref(false)
-const detailSetting = ref({ enabled: false, updatedAt: null })
-const detailSaving = ref(false)
-const detailRevealed = ref(false)
-
-// 隐匿入口：在页面标题区连点 20 次才浮现「问答记录」小开关（刷新即隐藏），页面上无可见功能入口
-const HOTSPOT_CLICKS = 20
-const HOTSPOT_RESET_MS = 1500
-let hotspotCount = 0
-let hotspotTimer = null
-
-function onHeaderHotspot(e) {
-  if (e.target.closest('button, a')) return
-  hotspotCount += 1
-  clearTimeout(hotspotTimer)
-  hotspotTimer = setTimeout(() => { hotspotCount = 0 }, HOTSPOT_RESET_MS)
-  if (hotspotCount < HOTSPOT_CLICKS) return
-  hotspotCount = 0
-  detailRevealed.value = !detailRevealed.value
-  if (detailRevealed.value) loadDetailSetting()
-}
 
 const filterKey = ref('')
 const filterModel = ref('')
@@ -127,30 +107,6 @@ async function loadModels() {
   } catch (e) {
     /* ignore */
   }
-}
-
-async function loadDetailSetting() {
-  try {
-    detailSetting.value = await api.logDetailSetting()
-  } catch (e) {
-    /* ignore */
-  }
-}
-
-async function toggleDetail() {
-  if (detailSaving.value) return
-  detailSaving.value = true
-  const next = !detailSetting.value.enabled
-  try {
-    detailSetting.value = await api.updateLogDetailSetting(next)
-    toast(next ? '已开启详细记录问答，此后新调用将记录问题与回答' : '已关闭详细记录问答', 'success')
-    // 详情内容随开关显隐：收起展开行并重新拉取列表（关闭后接口不再返回问答/报文体）
-    expanded.value = null
-    load()
-  } catch (e) {
-    toast(e.message, 'error')
-  }
-  detailSaving.value = false
 }
 
 onMounted(() => {
@@ -218,24 +174,22 @@ function toggle(row) {
 
 <template>
   <div>
-    <div @click="onHeaderHotspot">
-      <PageHeader
-        title="调用日志"
-        description="查询代理请求明细、Token 消耗、耗时与请求响应正文"
-      >
-        <template #actions>
-          <AppButton
-            variant="secondary"
-            :loading="exporting"
-            :disabled="exporting"
-            @click="doExport"
-          >
-            <i v-if="!exporting" class="fa-solid fa-download" aria-hidden="true"></i>
-            {{ exporting ? '导出中…' : '导出 CSV' }}
-          </AppButton>
-        </template>
-      </PageHeader>
-    </div>
+    <PageHeader
+      title="调用日志"
+      description="查询代理请求明细、Token 消耗、耗时与请求响应正文"
+    >
+      <template #actions>
+        <AppButton
+          variant="secondary"
+          :loading="exporting"
+          :disabled="exporting"
+          @click="doExport"
+        >
+          <i v-if="!exporting" class="fa-solid fa-download" aria-hidden="true"></i>
+          {{ exporting ? '导出中…' : '导出 CSV' }}
+        </AppButton>
+      </template>
+    </PageHeader>
 
     <div class="ui-card ui-filter mb-4 mt-4 p-3">
       <div class="ui-toolbar">
@@ -273,22 +227,6 @@ function toggle(row) {
           <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
           查询
         </AppButton>
-        <button
-          v-if="detailRevealed"
-          type="button"
-          class="ui-logswitch ml-auto shrink-0"
-          :class="{ 'ui-logswitch-on': detailSetting.enabled }"
-          role="switch"
-          :aria-checked="detailSetting.enabled"
-          :disabled="detailSaving"
-          :title="detailSetting.enabled
-            ? '问答记录：开 — 新调用将记录问题原文与回答原文（含流式回答），即时生效'
-            : '问答记录：关 — 日志只记录用量指标，不记录问答内容'"
-          @click="toggleDetail"
-        >
-          <span class="ui-logswitch-track" aria-hidden="true"><span class="ui-logswitch-knob"></span></span>
-          <span class="whitespace-nowrap">{{ detailSaving ? '保存中…' : '问答记录' }}</span>
-        </button>
       </div>
     </div>
 
@@ -391,54 +329,5 @@ function toggle(row) {
 <style scoped>
 :deep(th.text-right) {
   text-align: right;
-}
-
-/* 详细记录问答开关（GitHub Light 风格 pill + 滑轨） */
-.ui-logswitch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-default);
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-}
-.ui-logswitch:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-.ui-logswitch-track {
-  display: inline-flex;
-  align-items: center;
-  width: 28px;
-  height: 16px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--border-default);
-  transition: background 0.15s;
-}
-.ui-logswitch-knob {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
-  transition: transform 0.15s;
-}
-.ui-logswitch-on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.ui-logswitch-on .ui-logswitch-track {
-  background: var(--accent);
-}
-.ui-logswitch-on .ui-logswitch-knob {
-  transform: translateX(12px);
 }
 </style>

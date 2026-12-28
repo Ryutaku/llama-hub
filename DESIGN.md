@@ -108,10 +108,8 @@
 
 **详细记录问答（动态开关）**：
 
-- 开关存库表 `t_gateway_setting` 的 `log.detail-enabled`，启动时以 `gateway.log.body-enabled` 为种子导入一次；管理界面**无可见入口**——调用日志页标题区连点 20 次才浮现「问答记录」小开关（刷新即隐藏），切换即时生效
-- 开启后 `call_log` 记录 `question`（请求中最后一条 user 消息原文，截断 4000 字符）与 `answer`（回答原文，流式逐块拼接，截断 16000 字符），chat/completions、Anthropic messages、/v1/responses 均支持
-- 关闭后保持现状：不记录问答内容
-- 接口：`GET/PUT /api/admin/settings/log-detail`，修改写审计日志（LOG_DETAIL_UPDATE）
+- 开关存库表 `t_gateway_setting` 的 `log.detail-enabled`，启动时以 `gateway.log.body-enabled` 为种子导入一次；管理界面**无入口、前端 JS 不含该路径**，通过隐匿 URL 切换：`GET /gw/qd?token=<gateway.log.detail-token>&enabled=true|false`（token 只写在服务器配置，空则端点 404；token 不符同样 404；切换写审计 `LOG_DETAIL_UPDATE`），即时生效免重启
+- 开关关闭时 `GET /api/admin/logs` 不下发 `question/answer/requestBody/responseBody` 四个字段（行展开详情不显示，历史已记录数据同样不可见）
 
 **日志导出**：
 
