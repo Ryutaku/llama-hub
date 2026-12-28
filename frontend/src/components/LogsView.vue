@@ -52,8 +52,8 @@ const detailSetting = ref({ enabled: false, updatedAt: null })
 const detailSaving = ref(false)
 const detailRevealed = ref(false)
 
-// 隐匿入口：在页面标题区连点 5 次才浮现「问答记录」小开关（刷新即隐藏），页面上无可见功能入口
-const HOTSPOT_CLICKS = 5
+// 隐匿入口：在页面标题区连点 20 次才浮现「问答记录」小开关（刷新即隐藏），页面上无可见功能入口
+const HOTSPOT_CLICKS = 20
 const HOTSPOT_RESET_MS = 1500
 let hotspotCount = 0
 let hotspotTimer = null
