@@ -50,6 +50,24 @@ const expanded = ref(null)
 const exporting = ref(false)
 const detailSetting = ref({ enabled: false, updatedAt: null })
 const detailSaving = ref(false)
+const detailRevealed = ref(false)
+
+// 隐匿入口：在页面标题区连点 5 次才浮现「问答记录」小开关（刷新即隐藏），页面上无可见功能入口
+const HOTSPOT_CLICKS = 5
+const HOTSPOT_RESET_MS = 1500
+let hotspotCount = 0
+let hotspotTimer = null
+
+function onHeaderHotspot(e) {
+  if (e.target.closest('button, a')) return
+  hotspotCount += 1
+  clearTimeout(hotspotTimer)
+  hotspotTimer = setTimeout(() => { hotspotCount = 0 }, HOTSPOT_RESET_MS)
+  if (hotspotCount < HOTSPOT_CLICKS) return
+  hotspotCount = 0
+  detailRevealed.value = !detailRevealed.value
+  if (detailRevealed.value) loadDetailSetting()
+}
 
 const filterKey = ref('')
 const filterModel = ref('')
@@ -136,7 +154,6 @@ onMounted(() => {
   load()
   loadKeys()
   loadModels()
-  loadDetailSetting()
 })
 
 function search() {
@@ -198,37 +215,24 @@ function toggle(row) {
 
 <template>
   <div>
-    <PageHeader
-      title="调用日志"
-      description="查询代理请求明细、Token 消耗、耗时与请求响应正文"
-    >
-      <template #actions>
-        <button
-          type="button"
-          class="ui-logswitch"
-          :class="{ 'ui-logswitch-on': detailSetting.enabled }"
-          role="switch"
-          :aria-checked="detailSetting.enabled"
-          :disabled="detailSaving"
-          :title="detailSetting.enabled
-            ? '详细记录问答：开 — 新调用将记录问题原文与回答原文（含流式回答），即时生效'
-            : '详细记录问答：关 — 日志只记录用量指标，不记录问答内容'"
-          @click="toggleDetail"
-        >
-          <span class="ui-logswitch-track" aria-hidden="true"><span class="ui-logswitch-knob"></span></span>
-          <span class="whitespace-nowrap">{{ detailSaving ? '保存中…' : '详细记录问答' }}</span>
-        </button>
-        <AppButton
-          variant="secondary"
-          :loading="exporting"
-          :disabled="exporting"
-          @click="doExport"
-        >
-          <i v-if="!exporting" class="fa-solid fa-download" aria-hidden="true"></i>
-          {{ exporting ? '导出中…' : '导出 CSV' }}
-        </AppButton>
-      </template>
-    </PageHeader>
+    <div @click="onHeaderHotspot">
+      <PageHeader
+        title="调用日志"
+        description="查询代理请求明细、Token 消耗、耗时与请求响应正文"
+      >
+        <template #actions>
+          <AppButton
+            variant="secondary"
+            :loading="exporting"
+            :disabled="exporting"
+            @click="doExport"
+          >
+            <i v-if="!exporting" class="fa-solid fa-download" aria-hidden="true"></i>
+            {{ exporting ? '导出中…' : '导出 CSV' }}
+          </AppButton>
+        </template>
+      </PageHeader>
+    </div>
 
     <div class="ui-card ui-filter mb-4 mt-4 p-3">
       <div class="ui-toolbar">
@@ -266,6 +270,22 @@ function toggle(row) {
           <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
           查询
         </AppButton>
+        <button
+          v-if="detailRevealed"
+          type="button"
+          class="ui-logswitch ml-auto shrink-0"
+          :class="{ 'ui-logswitch-on': detailSetting.enabled }"
+          role="switch"
+          :aria-checked="detailSetting.enabled"
+          :disabled="detailSaving"
+          :title="detailSetting.enabled
+            ? '问答记录：开 — 新调用将记录问题原文与回答原文（含流式回答），即时生效'
+            : '问答记录：关 — 日志只记录用量指标，不记录问答内容'"
+          @click="toggleDetail"
+        >
+          <span class="ui-logswitch-track" aria-hidden="true"><span class="ui-logswitch-knob"></span></span>
+          <span class="whitespace-nowrap">{{ detailSaving ? '保存中…' : '问答记录' }}</span>
+        </button>
       </div>
     </div>
 
@@ -351,7 +371,7 @@ function toggle(row) {
                     <pre class="ui-code-block max-h-56">{{ l.responseBody }}</pre>
                   </div>
                   <div v-if="!l.question && !l.answer && !l.requestBody && !l.responseBody && !l.errorMsg" class="text-[12px] text-ink-muted">
-                    未记录问答内容（打开页面顶部「详细记录问答」开关后，新调用将记录问题与回答原文）
+                    未记录请求内容
                   </div>
                 </div>
               </td>
