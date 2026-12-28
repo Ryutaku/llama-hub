@@ -144,6 +144,9 @@ async function toggleDetail() {
   try {
     detailSetting.value = await api.updateLogDetailSetting(next)
     toast(next ? '已开启详细记录问答，此后新调用将记录问题与回答' : '已关闭详细记录问答', 'success')
+    // 详情内容随开关显隐：收起展开行并重新拉取列表（关闭后接口不再返回问答/报文体）
+    expanded.value = null
+    load()
   } catch (e) {
     toast(e.message, 'error')
   }

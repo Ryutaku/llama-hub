@@ -226,7 +226,17 @@ public class AdminController {
         int pageSize = Math.min(100, Math.max(1, size));
         PageHelper.startPage(pageNum, pageSize);
         List<CallLog> rows = callLogMapper.selectList(keyId, trimToNull(model), parseStart(startAt), parseEnd(endAt));
-        return new PageResult<>(rows, new PageInfo<>(rows).getTotal(), page, pageSize);
+        PageResult<CallLog> result = new PageResult<>(rows, new PageInfo<>(rows).getTotal(), page, pageSize);
+        // 详细记录开关关闭时：接口不下发问答与请求/响应体内容（行展开详情随之不显示，历史已记录数据也不可见）
+        if (!settingService.isLogDetailEnabled()) {
+            for (CallLog row : rows) {
+                row.setQuestion(null);
+                row.setAnswer(null);
+                row.setRequestBody(null);
+                row.setResponseBody(null);
+            }
+        }
+        return result;
     }
 
     @GetMapping("/api/admin/logs/export")
