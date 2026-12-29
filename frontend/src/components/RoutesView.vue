@@ -297,14 +297,7 @@ onBeforeUnmount(() => {
       title="路由管理"
       description="把模型请求送到正确的推理服务，保存后立即生效"
       :badge="routes.length"
-    >
-      <template #actions>
-        <AppButton variant="primary" @click="openCreate">
-          <i class="fa-solid fa-plus" aria-hidden="true"></i>
-          新增路由
-        </AppButton>
-      </template>
-    </PageHeader>
+    />
 
     <p v-if="error" class="ui-error-banner mb-3 mt-4" role="alert">
       <i class="fa-solid fa-circle-exclamation shrink-0" aria-hidden="true"></i>
@@ -379,7 +372,13 @@ onBeforeUnmount(() => {
         <h2 class="text-[16px] font-semibold tracking-[-0.02em] text-ink">模型路由</h2>
         <p class="mt-1 text-[12px] text-ink-muted">命中模型名后，优先使用指定上游；没有命中的请求回到默认上游。</p>
       </div>
-      <span class="route-count">{{ routes.length }} 条自定义规则</span>
+      <div class="flex shrink-0 items-center gap-2">
+        <span class="route-count">{{ routes.length }} 条自定义规则</span>
+        <AppButton variant="primary" @click="openCreate">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          新增路由
+        </AppButton>
+      </div>
     </div>
     <div class="ui-table-wrap" tabindex="0" role="region" aria-label="模型路由列表">
       <table class="ui-table min-w-[1080px]">
@@ -441,7 +440,7 @@ onBeforeUnmount(() => {
           </tr>
           <tr v-if="!loading && routes.length === 0">
             <td colspan="6" class="px-4 py-10 text-center text-ink-muted">
-              暂无自定义路由，点击右上角“新增路由”创建
+              暂无自定义路由，点击上方“新增路由”创建
             </td>
           </tr>
           <tr v-for="r in routes" :key="r.id">
@@ -712,7 +711,7 @@ onBeforeUnmount(() => {
 
 .route-list-heading {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin: 22px 2px 10px;
