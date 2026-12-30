@@ -1,8 +1,7 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { api } from '../api'
 import DatePicker from './DatePicker.vue'
-import AppButton from './AppButton.vue'
 import Pagination from './Pagination.vue'
 import PageHeader from './PageHeader.vue'
 import StatusBadge from './StatusBadge.vue'
@@ -104,8 +103,10 @@ function applyQuickRange(key) {
   if (key === 'today') startAt.value = today()
   else if (key === 'week') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)
   else startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)
-  search()
 }
+
+// 筛选条件变化即时查询，无需查询按钮
+watch([startAt, endAt], search)
 
 function fmtTime(t) {
   if (!t) return '—'
@@ -144,10 +145,6 @@ function actionInfo(a) {
           <span class="text-[12px] text-ink-muted">结束</span>
           <DatePicker v-model="endAt" />
         </div>
-        <AppButton :loading="loading" @click="search">
-          <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
-          查询
-        </AppButton>
       </div>
     </div>
 

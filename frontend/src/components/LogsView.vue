@@ -1,5 +1,5 @@
 ﻿<script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { api } from '../api'
 import { toast, fmtTok } from '../ui'
 import DatePicker from './DatePicker.vue'
@@ -126,8 +126,10 @@ function applyQuickRange(key) {
   if (key === 'today') startAt.value = today()
   else if (key === 'week') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)
   else startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)
-  search()
 }
+
+// 筛选条件变化即时查询，无需查询按钮
+watch([filterKey, filterModel, startAt, endAt], search)
 
 async function doExport() {
   exporting.value = true
@@ -223,10 +225,6 @@ function toggle(row) {
             @click="applyQuickRange(r.key)"
           >{{ r.label }}</button>
         </div>
-        <AppButton class="shrink-0" :loading="loading" @click="search">
-          <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
-          查询
-        </AppButton>
       </div>
     </div>
 

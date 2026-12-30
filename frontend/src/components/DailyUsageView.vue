@@ -1,9 +1,8 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { api } from '../api'
 import { fmtTok } from '../ui'
 import DatePicker from './DatePicker.vue'
-import AppButton from './AppButton.vue'
 import AppSelect from './AppSelect.vue'
 
 const QUICK_RANGE_DAYS_WEEK = 7
@@ -91,8 +90,10 @@ function applyQuickRange(key) {
   if (key === 'week') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)
   else if (key === 'month') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)
   else startAt.value = monthStart()
-  search()
 }
+
+// 筛选条件变化即时查询，无需查询按钮
+watch([filterKey, startAt, endAt], search)
 
 function barWidth(v) {
   const pct = (Number(v) || 0) / maxTokens.value * 100
@@ -161,7 +162,21 @@ function fmtPct(v) {
 
     <div class="ui-card ui-filter mb-4 p-3">
       <div class="ui-toolbar">
-        <div class="ui-seg" role="group" aria-label="快捷日期范围">
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">成员</span>
+          <div class="w-48">
+            <AppSelect v-model="filterKey" :options="keyOptions" aria-label="按成员过滤" />
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">开始</span>
+          <DatePicker v-model="startAt" />
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="whitespace-nowrap text-[12px] text-ink-muted">结束</span>
+          <DatePicker v-model="endAt" />
+        </div>
+        <div class="ui-seg shrink-0" role="group" aria-label="快捷日期范围">
           <button
             v-for="r in QUICK_RANGES"
             :key="r.key"
@@ -171,24 +186,6 @@ function fmtPct(v) {
             @click="applyQuickRange(r.key)"
           >{{ r.label }}</button>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[12px] text-ink-muted">Key</span>
-          <div class="w-48">
-            <AppSelect v-model="filterKey" :options="keyOptions" aria-label="按 API Key 过滤" />
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[12px] text-ink-muted">开始</span>
-          <DatePicker v-model="startAt" />
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[12px] text-ink-muted">结束</span>
-          <DatePicker v-model="endAt" />
-        </div>
-        <AppButton :loading="loading" @click="search">
-          <i v-if="!loading" class="fa-solid fa-search" aria-hidden="true"></i>
-          查询
-        </AppButton>
       </div>
     </div>
 
