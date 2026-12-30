@@ -35,12 +35,26 @@ const startAt = ref(isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1))
 const endAt = ref(isoDaysAgo(0))
 const result = ref(null)
 
+// 每个预设的区间算法只写一处：点击填值与判态共用
+function rangeFor(key) {
+  const end = isoDaysAgo(0)
+  if (key === 'week') return { start: isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1), end }
+  if (key === 'month') return { start: isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1), end }
+  return { start: monthStart(), end }
+}
+
+// 最近一次点击的预设：区间重合时（如每月 30 日「近 30 天」与「本月」同区间）以点击为准
+const lastPreset = ref('week')
+
+function matchesPreset(key) {
+  const r = rangeFor(key)
+  return r.start === startAt.value && r.end === endAt.value
+}
+
 const activeQuickRange = computed(() => {
-  if (endAt.value !== isoDaysAgo(0)) return ''
-  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)) return 'week'
-  if (startAt.value === isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)) return 'month'
-  if (startAt.value === monthStart()) return 'thisMonth'
-  return ''
+  if (lastPreset.value && matchesPreset(lastPreset.value)) return lastPreset.value
+  const hit = QUICK_RANGES.find((r) => matchesPreset(r.key))
+  return hit ? hit.key : ''
 })
 const loading = ref(false)
 const error = ref('')
@@ -78,10 +92,10 @@ async function search() {
 onMounted(search)
 
 function applyQuickRange(key) {
-  endAt.value = isoDaysAgo(0)
-  if (key === 'week') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_WEEK - 1)
-  else if (key === 'month') startAt.value = isoDaysAgo(QUICK_RANGE_DAYS_MONTH - 1)
-  else startAt.value = monthStart()
+  const r = rangeFor(key)
+  startAt.value = r.start
+  endAt.value = r.end
+  lastPreset.value = key
 }
 
 // 筛选条件变化即时查询，无需查询按钮
